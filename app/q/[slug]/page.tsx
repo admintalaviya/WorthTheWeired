@@ -28,7 +28,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const question = await findQuestion(slug);
-  if (!question) return { title: "Missing lot" };
+  if (!question) notFound();
   return {
     title: question.title,
     description: question.deck,

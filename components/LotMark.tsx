@@ -153,6 +153,55 @@ function voice() {
   );
 }
 
+function appIcon() {
+  return (
+    <>
+      <rect className="solid" x="14" y="10" width="36" height="44" rx="8" {...line} />
+      <rect className="solid" x="22" y="18" width="12" height="12" rx="2.5" {...line} />
+      <rect className="solid" x="38" y="18" width="12" height="12" rx="2.5" {...line} />
+      <rect className="solid" x="22" y="34" width="12" height="12" rx="2.5" {...line} />
+      <path d="M38 34h12v12H38zM42 40h4M16 54 48 14" {...line} />
+    </>
+  );
+}
+
+function questionMarks() {
+  return (
+    <>
+      <path
+        className="solid"
+        d="M18 22c0-6 4.5-10 11-10s11 4 11 10c0 5-3 7-6 9s-4 4-4 7"
+        {...line}
+      />
+      <circle cx="29" cy="46" r="2" fill="currentColor" stroke="none" />
+      <path d="M40 28c0-4 3-7 7-7s7 3 7 7c0 3-2 5-4 6s-3 3-3 5" {...line} />
+      <circle cx="47" cy="46" r="1.6" fill="currentColor" stroke="none" />
+    </>
+  );
+}
+
+function moonSleep() {
+  return (
+    <>
+      <path className="solid" d="M36 12a18 18 0 1 0 14 30 14 14 0 1 1-14-30z" {...line} />
+      <path d="M44 18l2 4 4 1-3 3 1 4-4-2-4 2 1-4-3-3 4-1z" {...line} />
+    </>
+  );
+}
+
+function compliment() {
+  return (
+    <>
+      <path
+        className="solid"
+        d="M12 20h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H28l-8 10v-10h-8a4 4 0 0 1-4-4V24a4 4 0 0 1 4-4z"
+        {...line}
+      />
+      <path d="M20 30h16M20 36h10" {...line} />
+    </>
+  );
+}
+
 const marks: Record<string, () => ReactNode> = {
   "smartphone-month": phone,
   "friend-haircut": scissors,
@@ -166,6 +215,10 @@ const marks: Record<string, () => ReactNode> = {
   "awkward-silence": silence,
   "laundry-forever": shirt,
   "own-voice": voice,
+  "delete-app": appIcon,
+  "only-questions": questionMarks,
+  "perfect-sleep": moonSleep,
+  "stranger-compliment": compliment,
 };
 
 export function LotMark({ slug }: { slug: string }) {
