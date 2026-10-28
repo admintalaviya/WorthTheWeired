@@ -1,0 +1,143 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  bookFromFeed,
+  currencies,
+  currencyFromAcceptLanguage,
+  currencyFromCountry,
+  currencyFromGeoHeaders,
+  formatMoney,
+  parseAmount,
+  quickPicks,
+  selectableCurrencies,
+  toUsd,
+} from "../lib/currency.ts";
+import { generateAmounts } from "../lib/distribution.ts";
+import { nextLot } from "../lib/next-lot.ts";
+import { questions } from "../lib/questions.ts";
+import { filterQuestions } from "../lib/search.ts";
+import { pairLine } from "../lib/voice.ts";
+import { median, placement } from "../lib/stats.ts";
+import { comparisonLine } from "../lib/voice.ts";
+
+test("median ignores a single wild edge", () => {
+  assert.equal(median([100, 250, 500, 1000, 1_000_000]), 500);
+  assert.equal(median([1, 2, 3, 4]), 2.5);
+});
+
+test("placement reads the bottom and the top", () => {
+  const values = [10, 20, 30, 40, 50];
+  const bottom = placement(10, values);
+  const top = placement(50, values);
+  assert.equal(bottom.isLowest, true);
+  assert.equal(top.isHighest, true);
+  assert.equal(comparisonLine("name", bottom), "You’re the easiest yes in this lot.");
+  assert.equal(comparisonLine("worth", top), "You want this more than anyone in the lot.");
+});
+
+test("rupee amounts normalize with the checked-in rate", () => {
+  const usd = toUsd(9512, "INR");
+  assert.ok(Math.abs(usd - 100) < 0.02);
+  assert.equal(parseAmount("50,000", "INR"), 50000);
+  assert.equal(parseAmount("10.5", "JPY"), null);
+  assert.equal(parseAmount("0", "USD"), null);
+});
+
+test("a sourced feed replaces the checked-in rate and ignores an unsourced code", () => {
+  const rates = Object.fromEntries(
+    currencies
+      .filter((currency) => currency.code !== "USD" && currency.code !== "ISK")
+      .map((currency) => [currency.code, currency.code === "INR" ? 100 : currency.perUsd]),
+  );
+  const book = bookFromFeed({ amount: 1, base: "USD", date: "2026-10-28", rates: { ...rates, AED: 3.67 } });
+  assert.ok(book);
+  assert.equal(book.live, true);
+  assert.equal(book.label, "28 October 2026");
+  assert.equal(book.perUsd.AED, undefined);
+  assert.equal(toUsd(10000, "INR", book), 100);
+  const offered = selectableCurrencies(book).map((currency) => currency.code);
+  assert.equal(offered.includes("AED"), false);
+  assert.equal(offered.includes("ISK"), false);
+  assert.equal(selectableCurrencies(book, "ISK").some((currency) => currency.code === "ISK"), true);
+});
+
+test("a thin feed stays off the board", () => {
+  assert.equal(bookFromFeed({ date: "2026-10-28", rates: { EUR: 0.9, AED: 3.67 } }), null);
+  assert.equal(bookFromFeed({ date: "yesterday", rates: { EUR: 0.9 } }), null);
+  assert.equal(bookFromFeed(null), null);
+});
+
+test("a country hint uses a supported currency", () => {
+  assert.equal(currencyFromCountry("in"), "INR");
+  assert.equal(currencyFromCountry("BG"), "EUR");
+  assert.equal(currencyFromCountry("AE"), null);
+  assert.equal(currencyFromCountry("XX"), null);
+  assert.equal(
+    currencyFromGeoHeaders((name) => {
+      if (name === "x-vercel-ip-country") return "XX";
+      if (name === "cf-ipcountry") return "FR";
+      return null;
+    }),
+    "EUR",
+  );
+  assert.equal(
+    currencyFromGeoHeaders((name) => (name === "x-vercel-ip-country" ? "AE" : "IN")),
+    null,
+  );
+});
+
+test("language hints beat a later generic tag", () => {
+  assert.equal(currencyFromAcceptLanguage("en-IN,en;q=0.8"), "INR");
+  assert.equal(currencyFromAcceptLanguage("fr-FR,fr;q=0.9,en;q=0.5"), "EUR");
+});
+
+test("quick picks stay inside the printable range", () => {
+  const picks = quickPicks("JPY");
+  assert.ok(picks.length >= 3);
+  assert.ok(picks.every((pick) => Number.isInteger(pick) && pick > 0));
+});
+
+test("opening-lot medians stay near the question’s middle", () => {
+  const smartphone = generateAmounts({
+    seed: 17000,
+    count: 64,
+    median: 500,
+    sigma: 1.15,
+    low: 15,
+    high: 40000,
+    min: 1,
+    max: 100_000_000,
+  });
+  const middle = median(smartphone);
+  assert.ok(middle > 250 && middle < 1000, `median was ${middle}`);
+});
+
+test("a lot search matches a number or words from the question", () => {
+  const slugs = (query: string) => filterQuestions(questions, query).map((question) => question.slug);
+  assert.deepEqual(slugs("lot 07"), ["smartphone-month"]);
+  assert.deepEqual(slugs("7"), ["smartphone-month"]);
+  assert.deepEqual(slugs("30"), ["smartphone-month"]);
+  assert.deepEqual(slugs("pizza"), ["pizza-year"]);
+  assert.deepEqual(slugs("extra-sleep"), ["extra-sleep"]);
+  assert.ok(slugs("pay traffic").includes("never-traffic"));
+  assert.deepEqual(slugs("name your price"), []);
+  assert.equal(slugs("   ").length, questions.length);
+});
+
+test("the next lot skips answers already named", () => {
+  const answered = new Set(["pizza-year", "friend-haircut"]);
+  assert.equal(nextLot(questions, answered, "pizza-year")?.slug, "monday-forever");
+  const all = new Set(questions.map((question) => question.slug));
+  assert.equal(nextLot(questions, all, "pizza-year"), undefined);
+});
+
+test("a paired tag says who would take more", () => {
+  assert.equal(pairLine("name", 100, 40), "You’d need more than they would. Harder to convince.");
+  assert.equal(pairLine("worth", 10, 10), "You named the same price. The argument is a draw.");
+  assert.equal(pairLine("worth", 5, 20), "You’d pay less than they would.");
+});
+
+test("money formatting keeps a currency symbol", () => {
+  assert.match(formatMoney(500, "USD"), /\$|US/);
+  assert.match(formatMoney(47560, "INR"), /₹|INR/);
+});
