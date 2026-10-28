@@ -76,6 +76,9 @@ Extreme sincere answers stay. The work is against stuffing, not against weirdnes
 - The question page and the result tag say who could answer, and that the Internet’s Price is the middle of those answers.
 - Reporting a lot or a tag sends it to `/review`. A wrong reason is refused. Sending the same target again is refused.
 - The desk can mark a report seen. That does not remove the answer or the lot.
+- A portrait story card downloads from each result. Challenge landing and the duel card make a paired tag shareable.
+- Lot of the day rotates by UTC date. Naming a price can lock a guess of the Internet first.
+- Explore can sort Hot by recent visitor tags. The starter catalog grew so the board has more lots to cycle.
 
 ## Phase 5 — after people actually use it
 

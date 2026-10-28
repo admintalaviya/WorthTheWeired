@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Misprint } from "@/components/Misprint";
 import { PriceTag } from "@/components/PriceTag";
-import { summarize } from "@/lib/community";
+import { recentVisitorCount, summarize } from "@/lib/community";
 import { boardQuestions } from "@/lib/catalog";
+import { byHeat, heatScore } from "@/lib/heat";
 import { filterQuestions, normalizeQuery } from "@/lib/search";
 import type { QuestionType } from "@/lib/types";
 
@@ -22,10 +23,11 @@ function firstParam(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
 
-function boardHref(type: QuestionType | undefined, query: string): string {
+function boardHref(type: QuestionType | undefined, query: string, sort: "board" | "hot"): string {
   const params = new URLSearchParams();
   if (type) params.set("type", type);
   if (query) params.set("q", query);
+  if (sort === "hot") params.set("sort", "hot");
   const search = params.toString();
   return search ? `/explore?${search}` : "/explore";
 }
@@ -33,16 +35,36 @@ function boardHref(type: QuestionType | undefined, query: string): string {
 export default async function ExplorePage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string | string[]; q?: string | string[] }>;
+  searchParams: Promise<{ type?: string | string[]; q?: string | string[]; sort?: string | string[] }>;
 }) {
   const params = await searchParams;
   const typeParam = firstParam(params.type);
   const filter = isType(typeParam) ? typeParam : undefined;
   const query = normalizeQuery(firstParam(params.q));
+  const sort = firstParam(params.sort) === "hot" ? "hot" : "board";
   const questions = await boardQuestions();
   const typed = filter ? questions.filter((question) => question.type === filter) : questions;
-  const lots = filterQuestions(typed, query);
-  const counts = await Promise.all(lots.map((question) => summarize(question.slug)));
+  const matched = filterQuestions(typed, query);
+  const summaries = await Promise.all(matched.map((question) => summarize(question.slug)));
+  const recent = await Promise.all(matched.map((question) => recentVisitorCount(question.slug)));
+  const heated = byHeat(
+    matched.map((question, index) => {
+      const summary = summaries[index]!;
+      const recentVisitors = recent[index] ?? 0;
+      return {
+        question,
+        summary,
+        recentVisitors,
+        score: heatScore(summary.visitorCount, recentVisitors, summary.medianUsd, summary.highUsd),
+      };
+    }),
+  );
+  const rows = sort === "hot" ? heated : matched.map((question, index) => ({
+    question,
+    summary: summaries[index]!,
+    recentVisitors: recent[index] ?? 0,
+    score: 0,
+  }));
 
   return (
     <>
@@ -56,32 +78,40 @@ export default async function ExplorePage({
           answers.
         </p>
         <nav className="filters" aria-label="Question types">
-          <Link href={boardHref(undefined, query)} aria-current={filter ? undefined : "page"}>
+          <Link href={boardHref(undefined, query, sort)} aria-current={filter ? undefined : "page"}>
             All lots
           </Link>
-          <Link href={boardHref("name", query)} aria-current={filter === "name" ? "page" : undefined}>
+          <Link href={boardHref("name", query, sort)} aria-current={filter === "name" ? "page" : undefined}>
             Name your price
           </Link>
-          <Link href={boardHref("worth", query)} aria-current={filter === "worth" ? "page" : undefined}>
+          <Link href={boardHref("worth", query, sort)} aria-current={filter === "worth" ? "page" : undefined}>
             What’s it worth
+          </Link>
+        </nav>
+        <nav className="filters sort-filters" aria-label="Board order">
+          <Link href={boardHref(filter, query, "board")} aria-current={sort === "board" ? "page" : undefined}>
+            Catalog
+          </Link>
+          <Link href={boardHref(filter, query, "hot")} aria-current={sort === "hot" ? "page" : undefined}>
+            Hot
           </Link>
         </nav>
         {query ? (
           <p className="find-note">
-            {lots.length === 0
+            {rows.length === 0
               ? `Nothing on the board matches “${query}”.`
-              : lots.length === 1
+              : rows.length === 1
                 ? "1 lot matches."
-                : `${lots.length} lots match.`}{" "}
-            <Link href={boardHref(filter, "")}>Clear this search</Link>
+                : `${rows.length} lots match.`}{" "}
+            <Link href={boardHref(filter, "", sort)}>Clear this search</Link>
           </p>
         ) : null}
       </header>
-      {lots.length > 0 ? (
+      {rows.length > 0 ? (
         <ul className="board">
-          {lots.map((question, index) => (
-            <li key={question.slug} className={`span-${spans[index % spans.length]}`}>
-              <PriceTag question={question} count={counts[index]?.count ?? 0} />
+          {rows.map((row, index) => (
+            <li key={row.question.slug} className={`span-${spans[index % spans.length]}`}>
+              <PriceTag question={row.question} count={row.summary.count} />
             </li>
           ))}
         </ul>

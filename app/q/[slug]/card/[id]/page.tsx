@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DuelCard } from "@/components/DuelCard";
 import { House } from "@/components/House";
 import { LotMark } from "@/components/LotMark";
 import { ReportForm } from "@/components/ReportForm";
@@ -8,13 +9,14 @@ import { ShareBar } from "@/components/ShareBar";
 import { TagShell } from "@/components/TagShell";
 import { answeredSlugs, challengeTarget, findVisitorAnswer, findVisitorById, summarize } from "@/lib/community";
 import { formatMoney, fromUsd } from "@/lib/currency";
+import { readGuess } from "@/lib/guess";
 import { nextLot } from "@/lib/next-lot";
 import { boardQuestions, findQuestion } from "@/lib/catalog";
 import { typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
 import { currentCurrency, sessionId } from "@/lib/session";
 import { placement } from "@/lib/stats";
-import { comparisonLine, lotLine, methodLine, pairLine, spreadInsight } from "@/lib/voice";
+import { comparisonLine, guessLine, lotLine, methodLine, pairLine, spreadInsight } from "@/lib/voice";
 
 export async function generateMetadata({
   params,
@@ -67,9 +69,17 @@ export default async function CardPage({
   const sameCurrency = answer.currency === currency;
   const namedInViewer = formatMoney(fromUsd(answer.amountUsd, currency, rates), currency);
   const who = yours ? "I" : "Someone";
-  const shareText = sameCurrency
-    ? `${who} named ${named}. The Internet’s Price is ${internet}. What would it take for you?`
-    : `${who} named ${named}, about ${namedInViewer} in ${currency}. The Internet’s Price is ${internet}. What would it take for you?`;
+  const shareText = showPair && mine && them
+    ? `${who} named ${formatMoney(mine.amount, mine.currency)}. They named ${formatMoney(them.amount, them.currency)}. ${pairLine(question.type, mine.amountUsd, them.amountUsd)} The Internet’s Price is ${internet}.`
+    : sameCurrency
+      ? `${who} named ${named}. The Internet’s Price is ${internet}. What would it take for you?`
+      : `${who} named ${named}, about ${namedInViewer} in ${currency}. The Internet’s Price is ${internet}. What would it take for you?`;
+
+  const locked = yours ? await readGuess(question.slug) : undefined;
+  const guessLabel = locked ? formatMoney(locked.amount, locked.currency) : null;
+  const cardPath = showPair && them
+    ? `/q/${question.slug}/card/${answer.id}?vs=${encodeURIComponent(them.id)}`
+    : `/q/${question.slug}/card/${answer.id}`;
 
   return (
     <article className="result-page">
@@ -107,12 +117,12 @@ export default async function CardPage({
             {named} is about {namedInViewer} in {currency}. That is the currency on the middle answer.
           </p>
         )}
-        {showPair && mine && them ? (
-          <p className="pair-note">
-            They named {formatMoney(them.amount, them.currency)}. You named {formatMoney(mine.amount, mine.currency)}.{" "}
-            {pairLine(question.type, mine.amountUsd, them.amountUsd)}
+        {guessLabel && locked ? (
+          <p className="guess-note">
+            You guessed {guessLabel}. {guessLine(locked.amountUsd, summary.medianUsd)}
           </p>
         ) : null}
+        {showPair && mine && them ? <DuelCard type={question.type} mine={mine} them={them} /> : null}
         <div className="verdict-row">
           <p className="verdict">{comparisonLine(question.type, place)}</p>
           <House
@@ -161,7 +171,11 @@ export default async function CardPage({
           </Link>
         </p>
       )}
-      <ShareBar cardPath={`/q/${question.slug}/card/${answer.id}`} text={shareText} />
+      <ShareBar
+        cardPath={cardPath}
+        storyPath={`/q/${question.slug}/card/${answer.id}/story`}
+        text={shareText}
+      />
       {upcoming ? (
         <aside className="next-lot">
           <p>Another one</p>

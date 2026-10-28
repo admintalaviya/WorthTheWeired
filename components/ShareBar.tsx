@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 
-export function ShareBar({ cardPath, text }: { cardPath: string; text: string }) {
+export function ShareBar({
+  cardPath,
+  storyPath,
+  text,
+}: {
+  cardPath: string;
+  storyPath: string;
+  text: string;
+}) {
   const [note, setNote] = useState<string | null>(null);
 
   async function challenge() {
@@ -24,19 +32,51 @@ export function ShareBar({ cardPath, text }: { cardPath: string; text: string })
     await copy(`${text} ${url}`, "Your tag is copied.");
   }
 
+  async function saveStory() {
+    const url = new URL(storyPath, window.location.origin).toString();
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("missing");
+      const blob = await response.blob();
+      const file = new File([blob], "worththeweird-story.png", { type: "image/png" });
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "WorthTheWeird", text });
+          setNote(null);
+          return;
+        } catch (error) {
+          if (error instanceof Error && error.name === "AbortError") return;
+        }
+      }
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = "worththeweird-story.png";
+      link.click();
+      URL.revokeObjectURL(objectUrl);
+      setNote("Story card saved. Drop it on WhatsApp or Instagram.");
+    } catch {
+      setNote("The story card did not print. Try again in a moment.");
+    }
+  }
+
   async function copy(value: string, success: string) {
     try {
       await navigator.clipboard.writeText(value);
-      setNote(success);
     } catch {
       setNote("Copy didn’t land. Select the address in the bar.");
+      return;
     }
+    setNote(success);
   }
 
   return (
     <div className="share-row">
       <button type="button" className="paddle" onClick={challenge}>
         Challenge a friend
+      </button>
+      <button type="button" className="nav-paddle is-outline" onClick={saveStory}>
+        Save story card
       </button>
       <button type="button" className="text-button" onClick={copyCard}>
         Copy this tag

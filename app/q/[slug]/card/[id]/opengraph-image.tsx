@@ -4,6 +4,8 @@ import { formatMoney, fromUsd } from "@/lib/currency";
 import { findQuestion } from "@/lib/catalog";
 import { comparisonRates } from "@/lib/rates";
 import { brandFonts, ShareCard } from "@/lib/share-image";
+import { comparisonLine } from "@/lib/voice";
+import { placement } from "@/lib/stats";
 
 export const runtime = "nodejs";
 export const alt = "A WorthTheWeird result tag";
@@ -22,6 +24,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     answer && summary
       ? formatMoney(fromUsd(summary.medianUsd, answer.currency, rates), answer.currency)
       : "";
+  const place = answer && summary ? placement(answer.amountUsd, summary.amountsUsd) : null;
+  const verdict = question && place ? comparisonLine(question.type, place) : undefined;
 
   return new ImageResponse(
     (
@@ -32,6 +36,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         leftValue={named || "Unprinted"}
         rightLabel="THE INTERNET’S PRICE"
         rightValue={internet || "Unprinted"}
+        verdict={verdict}
       />
     ),
     {

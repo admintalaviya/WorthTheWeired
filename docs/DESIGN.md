@@ -39,7 +39,7 @@ Ink on paper and violet on tag both clear body-text contrast. Yellow is a sticke
 
 ## Layout
 
-The homepage is a poster. "How much / would it / take?" is set as three lines, with one action (Name your price) and one text link (Explore the absurd). A featured tag sits beside it. Below, two real questions explain the two types. There is no feature row, no icon steps, and no logo farm.
+The homepage is a poster. "How much / would it / take?" is set as three lines, with one action: Name your price. Explore the absurd and Propose a lot are cut-corner buttons in the header. A featured tag sits beside the poster. Below, two real questions explain the two types. There is no feature row, no icon steps, and no logo farm.
 
 Explore is a composed 12-column board. Tags span 7, 5, 4, 8, 6, 6, then the pattern repeats, so rows finish. Width varies. Type size does not bounce around at random. On a phone the board is one column.
 
@@ -63,7 +63,7 @@ Almost none. The result tag stamps into place: a short offset that settles. The 
 - **Report.** A closed line under the lot or the tag. Opening it shows three stamps and sends the note to the desk. The copy says the tag stays up.
 - **House.** On a wide screen it sits on the open paper beside the result tag. On a phone it sits under the verdict. Forty miniature luggage tags. Lighter tags in front, heavier tags in back, and the middle row printed “The Internet.” The price on the tag is the violet seat, with the same slipped misprint as the wordmark. The line under the house says you named what the Internet named only when your seat is on that row. No people.
 
-Share images use the same paper, tag, faces, and stamp. A shared picture should look like the site, not like a separate social template.
+Share images use the same paper, tag, faces, and stamp. A shared picture should look like the site, not like a separate social template. The story card is a tall stamp of the same tag for WhatsApp and Instagram. A challenge opens with a violet duel banner. The duel card on a paired result shows both prices before the verdict.
 
 ## Voice on the screen
 

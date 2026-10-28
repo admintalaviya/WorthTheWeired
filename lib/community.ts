@@ -55,3 +55,12 @@ export async function challengeTarget(id: string, slug: string, viewerSession: s
   if (!answer || answer.questionSlug !== slug || answer.sessionId === viewerSession) return undefined;
   return answer;
 }
+
+/** Visitor tags stamped in the last day for a slug. */
+export async function recentVisitorCount(slug: string, withinMs = 24 * 60 * 60 * 1000): Promise<number> {
+  const cutoff = Date.now() - withinMs;
+  return (await visitorAnswers()).filter((answer) => {
+    if (answer.questionSlug !== slug) return false;
+    return Date.parse(answer.createdAt) >= cutoff;
+  }).length;
+}

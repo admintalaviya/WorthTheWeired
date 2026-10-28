@@ -13,6 +13,8 @@ import {
   toUsd,
 } from "../lib/currency.ts";
 import { generateAmounts } from "../lib/distribution.ts";
+import { dayKey, lotOfTheDay } from "../lib/daily.ts";
+import { byHeat, heatScore } from "../lib/heat.ts";
 import { HOUSE_MIDDLE_ROW, HOUSE_SEATS, houseLine, seatIndex } from "../lib/house.ts";
 import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, unusedLot } from "../lib/lots.ts";
 import { nextLot } from "../lib/next-lot.ts";
@@ -20,7 +22,7 @@ import { questions } from "../lib/questions.ts";
 import { filterQuestions } from "../lib/search.ts";
 import { isReportReason } from "../lib/reports.ts";
 import { median, placement } from "../lib/stats.ts";
-import { comparisonLine, methodLine, pairLine } from "../lib/voice.ts";
+import { comparisonLine, guessLine, methodLine, pairLine } from "../lib/voice.ts";
 
 test("median ignores a single wild edge", () => {
   assert.equal(median([100, 250, 500, 1000, 1_000_000]), 500);
@@ -49,6 +51,42 @@ test("the methodology says who the middle belongs to", () => {
   assert.match(line, /one price/);
   assert.match(line, /middle/);
   assert.match(line, /not a price for the whole world/);
+});
+
+test("the lot of the day is stable for a UTC day", () => {
+  const day = new Date("2026-10-28T12:00:00.000Z");
+  const first = lotOfTheDay(questions, day);
+  const second = lotOfTheDay(questions, day);
+  assert.ok(first);
+  assert.equal(first?.slug, second?.slug);
+  assert.equal(dayKey(day), "2026-10-28");
+  const next = lotOfTheDay(questions, new Date("2026-10-29T12:00:00.000Z"));
+  assert.ok(next);
+});
+
+test("hot lots put recent visitor tags ahead of quiet ones", () => {
+  assert.ok(heatScore(2, 5, 100, 200) > heatScore(10, 0, 100, 200));
+  const rows = byHeat([
+    {
+      question: questions[0]!,
+      summary: { count: 10, starterCount: 8, visitorCount: 2, medianUsd: 100, averageUsd: 100, lowUsd: 1, highUsd: 200, amountsUsd: [] },
+      recentVisitors: 0,
+      score: heatScore(2, 0, 100, 200),
+    },
+    {
+      question: questions[1]!,
+      summary: { count: 10, starterCount: 8, visitorCount: 1, medianUsd: 100, averageUsd: 100, lowUsd: 1, highUsd: 2000, amountsUsd: [] },
+      recentVisitors: 4,
+      score: heatScore(1, 4, 100, 2000),
+    },
+  ]);
+  assert.equal(rows[0]?.question.slug, questions[1]!.slug);
+});
+
+test("a guess near the middle counts as nearly naming the Internet", () => {
+  assert.match(guessLine(100, 100), /nearly named/);
+  assert.match(guessLine(50, 100), /under/);
+  assert.match(guessLine(200, 100), /over/);
 });
 
 test("the house puts the lowest price in front and the highest in back", () => {

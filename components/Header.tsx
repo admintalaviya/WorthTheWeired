@@ -10,10 +10,10 @@ export function Header({ currency, codes }: { currency: string; codes: string[] 
       <Wordmark />
       <p className="header-tagline">Ridiculous questions. Serious prices.</p>
       <div className="header-tools">
-        <Link href="/explore" className="text-link">
+        <Link href="/explore" className="nav-paddle">
           Explore the absurd
         </Link>
-        <Link href="/propose" className="text-link">
+        <Link href="/propose" className="nav-paddle is-outline">
           Propose a lot
         </Link>
         <CurrencySelect current={currency} codes={codes} />

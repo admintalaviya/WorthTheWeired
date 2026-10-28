@@ -15,6 +15,7 @@ import {
   toUsd,
 } from "@/lib/currency";
 import { deskSecret, keysMatch } from "@/lib/desk";
+import { lockGuess } from "@/lib/guess";
 import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, uniqueSlug, unusedLot } from "@/lib/lots";
 import { comparisonRates } from "@/lib/rates";
 import { isReportReason } from "@/lib/reports";
@@ -74,6 +75,14 @@ export async function submitPrice(_previous: SubmitState, formData: FormData): P
 
   const again = await findVisitorAnswer(sid, slug);
   if (again) redirect(withVersus(again.id));
+
+  const guessAmount = parseAmount(String(formData.get("guess") ?? ""), currency);
+  if (guessAmount !== null) {
+    const guessUsd = toUsd(guessAmount, currency, rates);
+    if (guessUsd >= MIN_USD && guessUsd <= MAX_USD) {
+      await lockGuess({ slug, amount: guessAmount, currency, amountUsd: guessUsd });
+    }
+  }
 
   const id = crypto.randomUUID();
   const saved = await saveVisitorAnswer({

@@ -2,22 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Misprint } from "@/components/Misprint";
 import { PriceTag } from "@/components/PriceTag";
+import { boardQuestions } from "@/lib/catalog";
 import { summarize } from "@/lib/community";
+import { lotOfTheDay } from "@/lib/daily";
 import { getQuestion } from "@/lib/questions";
 
 export const metadata: Metadata = {
   title: "How much would it take?",
-  description:
-    "Put a price on the ridiculous. Compare your answer with the internet. Discover what your weirdness is worth.",
+  description: "Put a price on the ridiculous. Compare it with the internet.",
 };
 
 export default async function HomePage() {
-  const featured = getQuestion("smartphone-month");
+  const board = await boardQuestions();
+  const daily = lotOfTheDay(board) ?? getQuestion("smartphone-month");
   const paid = getQuestion("friend-haircut");
   const pay = getQuestion("never-traffic");
-  if (!featured || !paid || !pay) return null;
-  const [featuredCount, paidCount, payCount] = await Promise.all([
-    summarize(featured.slug),
+  if (!daily || !paid || !pay) return null;
+  const [dailyCount, paidCount, payCount] = await Promise.all([
+    summarize(daily.slug),
     summarize(paid.slug),
     summarize(pay.slug),
   ]);
@@ -32,24 +34,18 @@ export default async function HomePage() {
             <Misprint text="would it" />
             <Misprint text="take?" />
           </h1>
-          <p className="lede">
-            Put a price on the ridiculous. Compare your answer with the internet. Discover what your weirdness is
-            worth.
-          </p>
-          <p className="tagline">Ridiculous questions. Serious prices.</p>
+          <p className="lede">Put a price on the ridiculous. Compare it with the internet.</p>
           <div className="hero-actions">
-            <Link className="paddle" href={`/q/${featured.slug}`}>
+            <Link className="paddle" href={`/q/${daily.slug}`}>
               Name your price
-            </Link>
-            <Link className="text-link" href="/explore">
-              Explore the absurd
             </Link>
           </div>
           <p className="fine">Your number is hypothetical. The Internet’s Price is the middle answer, not a bill.</p>
         </div>
         <div className="feature-wrap">
           <p className="sticker">No real money</p>
-          <PriceTag question={featured} count={featuredCount.count} featured />
+          <p className="daily-flag mono">Lot of the day · {daily.lot}</p>
+          <PriceTag question={daily} count={dailyCount.count} featured />
         </div>
       </section>
       <section className="split-section" aria-labelledby="sides">

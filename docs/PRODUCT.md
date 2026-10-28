@@ -119,11 +119,13 @@ The sponsor would pay for the campaign. The numbers people type are still opinio
 Clever, short, and a little surprising. Headlines sound like a friend sent them. The interface never sounds like a bank, a survey, or a marketplace. Every public screen makes it obvious the price is hypothetical.
 
 Homepage headline: How much would it take?
-Supporting line: Put a price on the ridiculous. Compare your answer with the internet. Discover what your weirdness is worth.
+Supporting line: Put a price on the ridiculous. Compare it with the internet.
 Primary action: Name your price.
-Secondary action: Explore the absurd.
+Secondary action: Explore the absurd, in the header.
 
-Other actions used on the result: Reveal is the moment the tag prints. Challenge a friend. Copy this tag.
+Other actions used on the result: Reveal is the moment the tag prints. Challenge a friend. Save story card. Copy this tag.
+
+Lot of the day is one question for the whole world that UTC day. A visitor can guess the Internet’s Price before naming their own. Explore can show Hot lots, led by recent visitor tags.
 
 ## What this version is
 

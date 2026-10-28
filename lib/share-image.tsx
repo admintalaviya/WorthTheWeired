@@ -22,6 +22,8 @@ export function ShareCard({
   leftValue,
   rightLabel,
   rightValue,
+  verdict,
+  story = false,
 }: {
   kicker: string;
   title: string;
@@ -29,7 +31,14 @@ export function ShareCard({
   leftValue?: string;
   rightLabel?: string;
   rightValue?: string;
+  verdict?: string;
+  story?: boolean;
 }) {
+  const pad = story ? 48 : 42;
+  const titleSize = story ? 64 : 54;
+  const priceSize = story ? 72 : 56;
+  const namedSize = story ? 60 : 48;
+
   return (
     <div
       style={{
@@ -37,7 +46,7 @@ export function ShareCard({
         height: "100%",
         display: "flex",
         background: "#e4dccb",
-        padding: "42px",
+        padding: pad,
         fontFamily: "Bricolage",
         color: "#1a1511",
       }}
@@ -49,7 +58,7 @@ export function ShareCard({
           flex: 1,
           background: "#f7f1e6",
           border: "4px solid #1a1511",
-          padding: "36px 42px 32px 64px",
+          padding: story ? "48px 48px 40px 72px" : "36px 42px 32px 64px",
           position: "relative",
         }}
       >
@@ -65,27 +74,57 @@ export function ShareCard({
             border: "3px solid #1a1511",
           }}
         />
-        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Plex", fontSize: 22 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Plex", fontSize: story ? 26 : 22 }}>
           <span>{kicker}</span>
           <span style={{ color: "#5b21b6", letterSpacing: 2 }}>HYPOTHETICAL</span>
         </div>
-        <div style={{ display: "flex", fontSize: 54, fontWeight: 700, lineHeight: 1, letterSpacing: -2, marginTop: 28 }}>
+        <div
+          style={{
+            display: "flex",
+            fontSize: titleSize,
+            fontWeight: 700,
+            lineHeight: 1.05,
+            letterSpacing: -2,
+            marginTop: story ? 40 : 28,
+            maxWidth: "100%",
+          }}
+        >
           {title}
         </div>
+        {verdict ? (
+          <div
+            style={{
+              display: "flex",
+              marginTop: story ? 36 : 24,
+              fontSize: story ? 36 : 28,
+              fontWeight: 700,
+              letterSpacing: -1,
+              lineHeight: 1.2,
+              color: "#5b21b6",
+            }}
+          >
+            {verdict}
+          </div>
+        ) : null}
         {leftValue && rightValue ? (
-          <div style={{ display: "flex", marginTop: "auto", gap: 36 }}>
+          <div style={{ display: "flex", flexDirection: story ? "column" : "row", marginTop: "auto", gap: story ? 28 : 36 }}>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontFamily: "Plex", fontSize: 18, letterSpacing: 2 }}>{leftLabel}</span>
-              <span style={{ fontFamily: "Fraunces", fontSize: 48, marginTop: 8 }}>{leftValue}</span>
+              <span style={{ fontFamily: "Plex", fontSize: story ? 22 : 18, letterSpacing: 2 }}>{leftLabel}</span>
+              <span style={{ fontFamily: "Fraunces", fontSize: namedSize, marginTop: 8 }}>{leftValue}</span>
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontFamily: "Plex", fontSize: 18, letterSpacing: 2 }}>{rightLabel}</span>
-              <span style={{ fontFamily: "Fraunces", fontSize: 56, color: "#5b21b6", marginTop: 8 }}>{rightValue}</span>
+              <span style={{ fontFamily: "Plex", fontSize: story ? 22 : 18, letterSpacing: 2 }}>{rightLabel}</span>
+              <span style={{ fontFamily: "Fraunces", fontSize: priceSize, color: "#5b21b6", marginTop: 8 }}>{rightValue}</span>
             </div>
           </div>
         ) : (
           <div style={{ display: "flex", marginTop: "auto", fontSize: 28, fontWeight: 700 }}>WorthTheWeird</div>
         )}
+        {story ? (
+          <div style={{ display: "flex", marginTop: 36, fontFamily: "Plex", fontSize: 22, letterSpacing: 2 }}>
+            WORTHTHEWEIRD
+          </div>
+        ) : null}
       </div>
     </div>
   );

@@ -46,6 +46,14 @@ export function methodLine(): string {
   return "Anyone who opens this lot can name one price. The Internet’s Price is the middle of the people who named one, opening lot included. It is not a price for the whole world.";
 }
 
+export function guessLine(guessUsd: number, medianUsd: number): string {
+  if (medianUsd <= 0) return "The Internet had nothing to measure yet.";
+  const gap = Math.abs(guessUsd - medianUsd) / medianUsd;
+  if (gap <= 0.08) return "You nearly named the Internet before it printed.";
+  if (guessUsd < medianUsd) return "You guessed under the Internet.";
+  return "You guessed over the Internet.";
+}
+
 export function lotLine(summary: { count: number; starterCount: number; visitorCount: number }): string {
   const opening = summary.starterCount === 1 ? "1 is the opening lot" : `${summary.starterCount} are the opening lot`;
   const visitors = summary.visitorCount === 1 ? "1 was named by a visitor" : `${summary.visitorCount} were named by visitors`;
