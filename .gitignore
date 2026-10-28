@@ -7,3 +7,8 @@ build
 next-env.d.ts
 data/answers.json
 data/answers.json.tmp
+data/suggestions.json
+data/suggestions.json.tmp
+.env
+.env.*
+!.env.example

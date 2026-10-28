@@ -12,7 +12,8 @@ import {
   minimumAmount,
   quickPicks,
 } from "@/lib/currency";
-import { getQuestion, typeHint, typeLabel } from "@/lib/questions";
+import { findQuestion } from "@/lib/catalog";
+import { typeHint, typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
 import { currentCurrency, sessionId } from "@/lib/session";
 
@@ -22,7 +23,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const question = getQuestion(slug);
+  const question = await findQuestion(slug);
   if (!question) return { title: "Missing lot" };
   return {
     title: question.title,
@@ -42,13 +43,13 @@ export default async function QuestionPage({
   searchParams: Promise<{ vs?: string | string[] }>;
 }) {
   const { slug } = await params;
-  const question = getQuestion(slug);
+  const question = await findQuestion(slug);
   if (!question) notFound();
 
   const [currency, rates, sid] = await Promise.all([currentCurrency(), comparisonRates(), sessionId()]);
-  const summary = summarize(question.slug);
-  const existing = findVisitorAnswer(sid, question.slug);
-  const versus = challengeTarget(firstParam((await searchParams).vs), slug, sid);
+  const summary = await summarize(question.slug);
+  const existing = await findVisitorAnswer(sid, question.slug);
+  const versus = await challengeTarget(firstParam((await searchParams).vs), slug, sid);
   if (existing && versus) redirect(`/q/${slug}/card/${existing.id}?vs=${encodeURIComponent(versus.id)}`);
   const currencyName = getCurrency(currency).name;
   const theirs = versus ? formatMoney(versus.amount, versus.currency) : "";

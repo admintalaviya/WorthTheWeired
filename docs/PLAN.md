@@ -32,9 +32,9 @@ npm run lint
 npm run build
 ```
 
-Answers from visitors are stored in `data/answers.json`, which is local and untracked. The opening lot lives in code.
+Without `DATABASE_URL`, visitor answers stay in untracked `data/answers.json` and suggestions in `data/suggestions.json`. The opening lot for the starter catalog lives in code.
 
-## Phase 2 — rates and place (this build)
+## Phase 2 — rates and place
 
 - Comparison rates refresh once a day from Frankfurter. The checked-in table from 27 October 2026 is the fallback when the feed is missing or too thin to trust.
 - A country header (`x-vercel-ip-country`, `cf-ipcountry`, `cloudfront-viewer-country`, or `x-country-code`) suggests a currency when the visitor has not chosen one. Language and time zone still fill in when there is no usable country.
@@ -43,14 +43,23 @@ Answers from visitors are stored in `data/answers.json`, which is local and untr
 - A find field on every page matches a lot number or words from the title and the deck, then opens that slice of the board. The type filters still apply.
 - After a tag, the visitor gets one unanswered lot. Challenging a friend sends that tag. The friend names a price, and the two numbers print together.
 
-## Phase 3 — questions from the crowd
+## Phase 3 — questions from the crowd (this build)
 
-- Suggest a question. The author picks the type. The type cannot be changed later.
-- Format check, obvious-duplicate check, AI-assisted moderation, human review when the checks are unsure.
-- Only approved questions join the public board.
-- Report a question or an answer.
+- Suggest a question. No account. The author picks the type. The type cannot be changed later.
+- Format check and an obvious-duplicate check. A suggestion does not publish itself.
+- A private desk at `/review`, opened with `REVIEW_SECRET`. Approving sets the opening middle and prints the lot. Rejecting leaves it off the board.
+- A new lot can go up without a custom drawing.
+- Answers, suggestions, and the hourly limit are stored in Neon when `DATABASE_URL` is set. Without it, they stay in local files so this machine still runs. The Neon URL is a free Postgres. The site itself deploys on Vercel’s free plan. Frankfurter stays the free rate source.
 
-The starter catalog stays. The board should feel alive before a single suggestion arrives.
+Reports and an AI reviewer wait until real suggestions exist. The starter catalog stays.
+
+## Done, for Phase 3
+
+- A visitor can propose a lot and see a receipt that says it is not public.
+- A title that repeats a live lot, or a lot already in the pile, is refused.
+- The desk stays closed until `REVIEW_SECRET` is set. A wrong key does not open it.
+- An approved lot joins the board, search, and “Another one,” with an opening lot around the middle set at the desk.
+- With `DATABASE_URL` unset, proposing and answering still work from the local files.
 
 ## Phase 4 — harder to stuff, easier to find
 
@@ -73,7 +82,7 @@ Virtual currency and real-money bidding stay out unless the product is deliberat
 ## Technical shape
 
 - Next.js (App Router), TypeScript, React, Tailwind as the layout utility under a custom design system.
-- PostgreSQL replaces the JSON file when submissions, accounts, and moderation need it.
+- Neon Postgres, via `DATABASE_URL`, replaces the JSON files on the free host. The files remain the fallback when that variable is unset. The hourly submit count moves with the answers, because a serverless machine forgets an in-memory limit.
 - Session cookie `wtw_sid` identifies a browser. Currency cookie `wtw_ccy` is the visitor's choice.
 - Statistics are computed from stored answers. The median is the headline. The average is shown beside it so a wild tag is visible and not in charge.
 - Share images are generated, using the same paper, ink, and type as the site.

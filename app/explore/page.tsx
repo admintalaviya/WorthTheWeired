@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Misprint } from "@/components/Misprint";
 import { PriceTag } from "@/components/PriceTag";
 import { summarize } from "@/lib/community";
-import { questions } from "@/lib/questions";
+import { boardQuestions } from "@/lib/catalog";
 import { filterQuestions, normalizeQuery } from "@/lib/search";
 import type { QuestionType } from "@/lib/types";
 
@@ -39,8 +39,10 @@ export default async function ExplorePage({
   const typeParam = firstParam(params.type);
   const filter = isType(typeParam) ? typeParam : undefined;
   const query = normalizeQuery(firstParam(params.q));
+  const questions = await boardQuestions();
   const typed = filter ? questions.filter((question) => question.type === filter) : questions;
   const lots = filterQuestions(typed, query);
+  const counts = await Promise.all(lots.map((question) => summarize(question.slug)));
 
   return (
     <>
@@ -79,7 +81,7 @@ export default async function ExplorePage({
         <ul className="board">
           {lots.map((question, index) => (
             <li key={question.slug} className={`span-${spans[index % spans.length]}`}>
-              <PriceTag question={question} count={summarize(question.slug).count} />
+              <PriceTag question={question} count={counts[index]?.count ?? 0} />
             </li>
           ))}
         </ul>

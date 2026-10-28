@@ -13,6 +13,7 @@ import {
   toUsd,
 } from "../lib/currency.ts";
 import { generateAmounts } from "../lib/distribution.ts";
+import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, unusedLot } from "../lib/lots.ts";
 import { nextLot } from "../lib/next-lot.ts";
 import { questions } from "../lib/questions.ts";
 import { filterQuestions } from "../lib/search.ts";
@@ -135,6 +136,46 @@ test("a paired tag says who would take more", () => {
   assert.equal(pairLine("name", 100, 40), "You’d need more than they would. Harder to convince.");
   assert.equal(pairLine("worth", 10, 10), "You named the same price. The argument is a draw.");
   assert.equal(pairLine("worth", 5, 20), "You’d pay less than they would.");
+});
+
+test("a proposed lot has to be one price question", () => {
+  const ok = formatLot({
+    type: "worth",
+    title: "How much would you pay to wear a sombrero to every meeting for a month?",
+    deck: "You wear it. The meetings stay ordinary. Photos are allowed.",
+  });
+  assert.equal(ok.ok, true);
+  if (ok.ok) assert.equal(slugFromTitle(ok.title), "wear-sombrero-every-meeting-month");
+  const statement = formatLot({
+    type: "name",
+    title: "Give me money for pizza",
+    deck: "Pizza every day for a year, no exceptions.",
+  });
+  assert.equal(statement.ok, false);
+  const linked = formatLot({
+    type: "name",
+    title: "How much would you pay to read https://example.com every morning?",
+    deck: "The whole site, every morning, for a year.",
+  });
+  assert.equal(linked.ok, false);
+});
+
+test("a proposed lot that repeats pizza stays off the board", () => {
+  const titles = questions.map((question) => ({ title: question.title, lot: question.lot }));
+  const hit = duplicateOf("How much would you charge to eat pizza every single day for a year?", titles);
+  assert.equal(hit?.lot, "03");
+  const fresh = duplicateOf("How much would you pay to wear a sombrero to every meeting for a month?", titles);
+  assert.equal(fresh, undefined);
+  const used = new Set(questions.map((question) => question.lot));
+  const lot = unusedLot(used, "sombrero");
+  assert.ok(lot);
+  assert.equal(lot?.length, 2);
+  assert.equal(used.has(lot ?? ""), false);
+  const opening = openingFromMiddle(100);
+  assert.ok(opening);
+  assert.equal(opening?.count, 48);
+  assert.ok(opening && opening.lowUsd < opening.medianUsd && opening.medianUsd < opening.highUsd);
+  assert.equal(openingFromMiddle(0), null);
 });
 
 test("money formatting keeps a currency symbol", () => {

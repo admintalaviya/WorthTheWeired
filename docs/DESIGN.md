@@ -58,7 +58,8 @@ Almost none. The result tag stamps into place: a short offset that settles. The 
 - **Paddle.** The primary button. Ink fill, tag-colored type, a cut corner. Hover turns it violet.
 - **Misprint.** A violet copy offset by a few pixels, for short headlines and the community price.
 - **Sticker.** Yellow, once, on the homepage: No real money.
-- **Lot mark.** One printed object per question, ink with a violet slip. A phone, a pizza, a pillow. No people, no scenes, no icon-set style. It stays smaller than the question.
+- **Lot mark.** One printed object per question, ink with a violet slip. A phone, a pizza, a pillow. No people, no scenes, no icon-set style. It stays smaller than the question. A lot that was just approved can stand without one.
+- **Propose.** The same narrow column as a question. Two stamps pick the pile. The question and the catch are underlined fields, not a survey card. The receipt says the lot is held, not public.
 
 Share images use the same paper, tag, faces, and stamp. A shared picture should look like the site, not like a separate social template.
 

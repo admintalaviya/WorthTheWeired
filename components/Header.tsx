@@ -13,6 +13,9 @@ export function Header({ currency, codes }: { currency: string; codes: string[] 
         <Link href="/explore" className="text-link">
           Explore the absurd
         </Link>
+        <Link href="/propose" className="text-link">
+          Propose a lot
+        </Link>
         <CurrencySelect current={currency} codes={codes} />
       </div>
       <Suspense fallback={<div className="lot-find" aria-hidden="true" />}>

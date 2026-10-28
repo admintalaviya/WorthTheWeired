@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { findVisitorById, summarize } from "@/lib/community";
 import { formatMoney, fromUsd } from "@/lib/currency";
-import { getQuestion } from "@/lib/questions";
+import { findQuestion } from "@/lib/catalog";
 import { comparisonRates } from "@/lib/rates";
 import { brandFonts, ShareCard } from "@/lib/share-image";
 
@@ -12,9 +12,9 @@ export const contentType = "image/png";
 
 export default async function Image({ params }: { params: Promise<{ slug: string; id: string }> }) {
   const { slug, id } = await params;
-  const question = getQuestion(slug);
-  const answer = findVisitorById(id);
-  const summary = question ? summarize(question.slug) : null;
+  const question = await findQuestion(slug);
+  const answer = await findVisitorById(id);
+  const summary = question ? await summarize(question.slug) : null;
   const rates = await comparisonRates();
   const title = question?.title ?? "This lot is not on the board.";
   const named = answer ? formatMoney(answer.amount, answer.currency) : "";

@@ -11,11 +11,16 @@ export const metadata: Metadata = {
     "Put a price on the ridiculous. Compare your answer with the internet. Discover what your weirdness is worth.",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
   const featured = getQuestion("smartphone-month");
   const paid = getQuestion("friend-haircut");
   const pay = getQuestion("never-traffic");
   if (!featured || !paid || !pay) return null;
+  const [featuredCount, paidCount, payCount] = await Promise.all([
+    summarize(featured.slug),
+    summarize(paid.slug),
+    summarize(pay.slug),
+  ]);
 
   return (
     <>
@@ -44,7 +49,7 @@ export default function HomePage() {
         </div>
         <div className="feature-wrap">
           <p className="sticker">No real money</p>
-          <PriceTag question={featured} count={summarize(featured.slug).count} featured />
+          <PriceTag question={featured} count={featuredCount.count} featured />
         </div>
       </section>
       <section className="split-section" aria-labelledby="sides">
@@ -52,11 +57,11 @@ export default function HomePage() {
         <div className="spread">
           <div>
             <p className="side-kicker">You would need to be paid</p>
-            <PriceTag question={paid} count={summarize(paid.slug).count} />
+            <PriceTag question={paid} count={paidCount.count} />
           </div>
           <div>
             <p className="side-kicker">You would pay</p>
-            <PriceTag question={pay} count={summarize(pay.slug).count} />
+            <PriceTag question={pay} count={payCount.count} />
           </div>
         </div>
       </section>

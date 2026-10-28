@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
-import { getQuestion, typeLabel } from "@/lib/questions";
+import { findQuestion } from "@/lib/catalog";
+import { typeLabel } from "@/lib/questions";
 import { brandFonts, ShareCard } from "@/lib/share-image";
 
 export const runtime = "nodejs";
@@ -9,7 +10,7 @@ export const contentType = "image/png";
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const question = getQuestion(slug);
+  const question = await findQuestion(slug);
   const title = question?.title ?? "This lot is not on the board.";
   const kicker = question ? `LOT ${question.lot} · ${typeLabel(question.type).toUpperCase()}` : "WORTHTHEWEIRD";
 

@@ -24,6 +24,25 @@ export type Answer = {
   source: "starter" | "visitor";
 };
 
+export type ProposalStatus = "pending" | "approved" | "rejected";
+
+export type Proposal = {
+  id: string;
+  sessionId: string;
+  type: QuestionType;
+  title: string;
+  deck: string;
+  status: ProposalStatus;
+  slug: string | null;
+  lot: string | null;
+  medianUsd: number | null;
+  sigma: number | null;
+  count: number | null;
+  lowUsd: number | null;
+  highUsd: number | null;
+  createdAt: string;
+};
+
 export type Summary = {
   count: number;
   starterCount: number;

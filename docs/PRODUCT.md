@@ -84,7 +84,7 @@ That tag is the score. It is not an invented valuation. A separate numeric measu
 
 This version ships a starter catalog written for the product, in both question types. Each question includes an opening lot of starter answers so the first visitor has a crowd to compare against. The result tag says how many of the answers are from that opening lot and how many were named by visitors.
 
-Anyone suggesting a question, duplicate detection, AI-assisted moderation, and the review queue are the next phase. A suggestion does not become a public question by itself.
+Anyone can suggest a question without an account. The suggestion picks a type, and that type stays put. A format check and a duplicate check run first. A private desk approves or rejects it. A suggestion does not become a public question by itself. The person who suggested it does not set the opening middle. Reports and an AI reviewer are not part of this version.
 
 ## Keeping the results honest
 
@@ -123,4 +123,4 @@ Other actions used on the result: Reveal is the moment the tag prints. Challenge
 
 ## What this version is
 
-Phase 2 is the same loop, with comparison rates that refresh and a country hint when the visitor has not chosen a currency. The visual system is specified in `docs/DESIGN.md`. The build sequence is in `docs/PLAN.md`.
+Phase 3 adds suggested lots and a private desk, on top of the Phase 2 rates. Answers and suggestions live in Neon when `DATABASE_URL` is set, and in local files when it is not, so a free host can keep them. The visual system is specified in `docs/DESIGN.md`. The build sequence is in `docs/PLAN.md`.

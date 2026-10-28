@@ -7,7 +7,8 @@ import { TagShell } from "@/components/TagShell";
 import { answeredSlugs, challengeTarget, findVisitorAnswer, findVisitorById, summarize } from "@/lib/community";
 import { formatMoney, fromUsd } from "@/lib/currency";
 import { nextLot } from "@/lib/next-lot";
-import { getQuestion, questions, typeLabel } from "@/lib/questions";
+import { boardQuestions, findQuestion } from "@/lib/catalog";
+import { typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
 import { currentCurrency, sessionId } from "@/lib/session";
 import { placement } from "@/lib/stats";
@@ -19,7 +20,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string; id: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const question = getQuestion(slug);
+  const question = await findQuestion(slug);
   if (!question) return { title: "Missing tag" };
   return {
     title: `The Internet’s Price for lot ${question.lot}`,
@@ -39,20 +40,20 @@ export default async function CardPage({
   searchParams: Promise<{ vs?: string | string[] }>;
 }) {
   const { slug, id } = await params;
-  const question = getQuestion(slug);
-  const answer = findVisitorById(id);
+  const question = await findQuestion(slug);
+  const answer = await findVisitorById(id);
   if (!question || !answer || answer.questionSlug !== question.slug) notFound();
 
   const [currency, rates, sid] = await Promise.all([currentCurrency(), comparisonRates(), sessionId()]);
-  const summary = summarize(question.slug);
+  const summary = await summarize(question.slug);
   const yours = answer.sessionId === sid;
-  const mine = yours ? answer : findVisitorAnswer(sid, question.slug);
-  const requested = challengeTarget(firstParam((await searchParams).vs), question.slug, sid);
+  const mine = yours ? answer : await findVisitorAnswer(sid, question.slug);
+  const requested = await challengeTarget(firstParam((await searchParams).vs), question.slug, sid);
   const them = yours ? requested : mine ? answer : undefined;
   const showPair = Boolean(mine && them && mine.id !== them.id);
-  const answered = answeredSlugs(sid);
+  const answered = await answeredSlugs(sid);
   if (mine) answered.add(question.slug);
-  const upcoming = mine ? nextLot(questions, answered, question.slug) : undefined;
+  const upcoming = mine ? nextLot(await boardQuestions(), answered, question.slug) : undefined;
   const place = placement(answer.amountUsd, summary.amountsUsd);
   const named = formatMoney(answer.amount, answer.currency);
   const internet = formatMoney(fromUsd(summary.medianUsd, currency, rates), currency);

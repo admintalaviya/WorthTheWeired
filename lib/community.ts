@@ -1,17 +1,25 @@
-import { readVisitorAnswers } from "./persistence";
-import { starterCatalog } from "./starter";
+import { findQuestion } from "./catalog";
+import { lotSeed } from "./lots";
+import { questions } from "./questions";
+import { openingAnswers, starterCatalog } from "./starter";
+import { visitorAnswers } from "./store";
 import { average, median } from "./stats";
-import type { Answer, Summary } from "./types";
+import type { Answer, Question, Summary } from "./types";
 
-function forQuestion(slug: string): Answer[] {
-  return [
-    ...starterCatalog.filter((answer) => answer.questionSlug === slug),
-    ...readVisitorAnswers().filter((answer) => answer.questionSlug === slug),
-  ];
+function startersFor(question: Question): Answer[] {
+  const index = questions.findIndex((item) => item.slug === question.slug);
+  if (index >= 0) return starterCatalog.filter((answer) => answer.questionSlug === question.slug);
+  return openingAnswers(question, lotSeed(question.slug));
 }
 
-export function summarize(slug: string): Summary {
-  const answers = forQuestion(slug);
+async function forQuestion(slug: string): Promise<Answer[]> {
+  const question = await findQuestion(slug);
+  const visitors = (await visitorAnswers()).filter((answer) => answer.questionSlug === slug);
+  return [...(question ? startersFor(question) : []), ...visitors];
+}
+
+export async function summarize(slug: string): Promise<Summary> {
+  const answers = await forQuestion(slug);
   const amountsUsd = answers.map((answer) => answer.amountUsd);
   return {
     count: answers.length,
@@ -25,23 +33,25 @@ export function summarize(slug: string): Summary {
   };
 }
 
-export function findVisitorAnswer(sessionId: string, slug: string): Answer | undefined {
-  return readVisitorAnswers().find((answer) => answer.sessionId === sessionId && answer.questionSlug === slug);
+export async function findVisitorAnswer(sessionId: string, slug: string): Promise<Answer | undefined> {
+  return (await visitorAnswers()).find((answer) => answer.sessionId === sessionId && answer.questionSlug === slug);
 }
 
-export function findVisitorById(id: string): Answer | undefined {
-  return readVisitorAnswers().find((answer) => answer.id === id);
+export async function findVisitorById(id: string): Promise<Answer | undefined> {
+  return (await visitorAnswers()).find((answer) => answer.id === id);
 }
 
-export function answeredSlugs(sessionId: string): Set<string> {
+export async function answeredSlugs(sessionId: string): Promise<Set<string>> {
   return new Set(
-    readVisitorAnswers().filter((answer) => answer.sessionId === sessionId).map((answer) => answer.questionSlug),
+    (await visitorAnswers())
+      .filter((answer) => answer.sessionId === sessionId)
+      .map((answer) => answer.questionSlug),
   );
 }
 
-export function challengeTarget(id: string, slug: string, viewerSession: string): Answer | undefined {
+export async function challengeTarget(id: string, slug: string, viewerSession: string): Promise<Answer | undefined> {
   if (!id) return undefined;
-  const answer = findVisitorById(id);
+  const answer = await findVisitorById(id);
   if (!answer || answer.questionSlug !== slug || answer.sessionId === viewerSession) return undefined;
   return answer;
 }
