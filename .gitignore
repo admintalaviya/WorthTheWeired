@@ -9,6 +9,8 @@ data/answers.json
 data/answers.json.tmp
 data/suggestions.json
 data/suggestions.json.tmp
+data/reports.json
+data/reports.json.tmp
 .env
 .env.*
 !.env.example

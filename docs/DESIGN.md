@@ -60,6 +60,8 @@ Almost none. The result tag stamps into place: a short offset that settles. The 
 - **Sticker.** Yellow, once, on the homepage: No real money.
 - **Lot mark.** One printed object per question, ink with a violet slip. A phone, a pizza, a pillow. No people, no scenes, no icon-set style. It stays smaller than the question. A lot that was just approved can stand without one.
 - **Propose.** The same narrow column as a question. Two stamps pick the pile. The question and the catch are underlined fields, not a survey card. The receipt says the lot is held, not public.
+- **Report.** A closed line under the lot or the tag. Opening it shows three stamps and sends the note to the desk. The copy says the tag stays up.
+- **House.** On a wide screen it sits on the open paper beside the result tag. On a phone it sits under the verdict. Forty miniature luggage tags. Lighter tags in front, heavier tags in back, and the middle row printed “The Internet.” The price on the tag is the violet seat, with the same slipped misprint as the wordmark. The line under the house says you named what the Internet named only when your seat is on that row. No people.
 
 Share images use the same paper, tag, faces, and stamp. A shared picture should look like the site, not like a separate social template.
 

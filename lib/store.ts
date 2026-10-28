@@ -6,12 +6,22 @@ import {
   proposalToQuestion,
   rowToAnswer,
   rowToProposal,
+  rowToReport,
 } from "./db";
-import { allowSubmission, readProposals, readVisitorAnswers, writeProposals, writeVisitorAnswer } from "./persistence";
-import type { Answer, Proposal, Question } from "./types";
+import {
+  allowSubmission,
+  readProposals,
+  readReports,
+  readVisitorAnswers,
+  writeProposals,
+  writeReports,
+  writeVisitorAnswer,
+} from "./persistence";
+import type { Answer, Proposal, Question, Report } from "./types";
 
 const TAGS_PER_HOUR = 30;
 const PROPOSALS_PER_HOUR = 6;
+const REPORTS_PER_HOUR = 6;
 
 async function touch() {
   const { connection } = await import("next/server");
@@ -154,6 +164,73 @@ export async function rejectProposal(id: string): Promise<boolean> {
   }
   const rows = await sql`UPDATE suggestions SET status = 'rejected', reviewed_at = now()
     WHERE id = ${id} AND status = 'pending' RETURNING id`;
+  return rows.length > 0;
+}
+
+function sameTarget(report: Report, next: Report): boolean {
+  return (
+    report.sessionId === next.sessionId &&
+    report.questionSlug === next.questionSlug &&
+    (report.answerId ?? "") === (next.answerId ?? "")
+  );
+}
+
+export const reports = cache(async (): Promise<Report[]> => {
+  await touch();
+  const sql = await database();
+  if (!sql) return readReports();
+  const rows = await sql`SELECT id, session_id, question_slug, answer_id, reason, status, created_at
+    FROM reports ORDER BY created_at ASC`;
+  return rows.flatMap((row) => {
+    const report = rowToReport(row);
+    return report ? [report] : [];
+  });
+});
+
+export async function saveReport(report: Report): Promise<"saved" | "exists"> {
+  await touch();
+  const sql = await database();
+  if (!sql) {
+    const current = readReports();
+    if (current.some((item) => sameTarget(item, report))) return "exists";
+    current.push(report);
+    writeReports(current);
+    return "saved";
+  }
+  try {
+    await sql`INSERT INTO reports (id, session_id, question_slug, answer_id, reason, status, created_at)
+      VALUES (
+        ${report.id}, ${report.sessionId}, ${report.questionSlug}, ${report.answerId ?? ""},
+        ${report.reason}, ${report.status}, ${report.createdAt}
+      )`;
+    return "saved";
+  } catch (error) {
+    if (isUniqueViolation(error)) return "exists";
+    throw error;
+  }
+}
+
+export async function allowAnotherReport(sessionId: string): Promise<boolean> {
+  const recent = (await reports()).filter((report) => {
+    if (report.sessionId !== sessionId) return false;
+    return Date.now() - Date.parse(report.createdAt) < 60 * 60 * 1000;
+  });
+  return recent.length < REPORTS_PER_HOUR;
+}
+
+export async function clearReport(id: string): Promise<boolean> {
+  await touch();
+  const sql = await database();
+  if (!sql) {
+    const current = readReports();
+    const report = current.find((item) => item.id === id && item.status === "open");
+    if (!report) return false;
+    report.status = "cleared";
+    writeReports(current);
+    return true;
+  }
+  const rows = await sql`UPDATE reports SET status = 'cleared', cleared_at = now()
+    WHERE id = ${id} AND status = 'open' RETURNING id`;
   return rows.length > 0;
 }
 

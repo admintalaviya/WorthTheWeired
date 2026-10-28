@@ -13,13 +13,14 @@ import {
   toUsd,
 } from "../lib/currency.ts";
 import { generateAmounts } from "../lib/distribution.ts";
+import { HOUSE_MIDDLE_ROW, HOUSE_SEATS, houseLine, seatIndex } from "../lib/house.ts";
 import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, unusedLot } from "../lib/lots.ts";
 import { nextLot } from "../lib/next-lot.ts";
 import { questions } from "../lib/questions.ts";
 import { filterQuestions } from "../lib/search.ts";
-import { pairLine } from "../lib/voice.ts";
+import { isReportReason } from "../lib/reports.ts";
 import { median, placement } from "../lib/stats.ts";
-import { comparisonLine } from "../lib/voice.ts";
+import { comparisonLine, methodLine, pairLine } from "../lib/voice.ts";
 
 test("median ignores a single wild edge", () => {
   assert.equal(median([100, 250, 500, 1000, 1_000_000]), 500);
@@ -34,6 +35,31 @@ test("placement reads the bottom and the top", () => {
   assert.equal(top.isHighest, true);
   assert.equal(comparisonLine("name", bottom), "You’re the easiest yes in this lot.");
   assert.equal(comparisonLine("worth", top), "You want this more than anyone in the lot.");
+});
+
+test("a report needs a listed reason", () => {
+  assert.equal(isReportReason("stuffed"), true);
+  assert.equal(isReportReason("off"), true);
+  assert.equal(isReportReason("pull"), true);
+  assert.equal(isReportReason("spam"), false);
+});
+
+test("the methodology says who the middle belongs to", () => {
+  const line = methodLine();
+  assert.match(line, /one price/);
+  assert.match(line, /middle/);
+  assert.match(line, /not a price for the whole world/);
+});
+
+test("the house puts the lowest price in front and the highest in back", () => {
+  assert.equal(seatIndex(0, false), 0);
+  assert.equal(seatIndex(100, false), HOUSE_SEATS - 1);
+  assert.equal(seatIndex(50, false), Math.round(0.5 * (HOUSE_SEATS - 1)));
+  assert.equal(seatIndex(0, true), Math.floor((HOUSE_SEATS - 1) / 2));
+  assert.equal(Math.floor(seatIndex(50, false) / 8), HOUSE_MIDDLE_ROW);
+  assert.equal(houseLine(50, false, true), "You named what the Internet named.");
+  assert.equal(houseLine(0, false, true), "You left the Internet toward the lighter tags.");
+  assert.equal(houseLine(100, false, false), "They left the Internet toward the heavier tags.");
 });
 
 test("rupee amounts normalize with the checked-in rate", () => {

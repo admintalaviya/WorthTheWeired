@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LotMark } from "@/components/LotMark";
 import { PriceForm } from "@/components/PriceForm";
+import { ReportForm } from "@/components/ReportForm";
 import { challengeTarget, findVisitorAnswer, summarize } from "@/lib/community";
 import {
   currencySymbol,
@@ -16,6 +17,7 @@ import { findQuestion } from "@/lib/catalog";
 import { typeHint, typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
 import { currentCurrency, sessionId } from "@/lib/session";
+import { methodLine } from "@/lib/voice";
 
 export async function generateMetadata({
   params,
@@ -40,16 +42,18 @@ export default async function QuestionPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ vs?: string | string[] }>;
+  searchParams: Promise<{ vs?: string | string[]; noted?: string | string[] }>;
 }) {
   const { slug } = await params;
+  const query = await searchParams;
   const question = await findQuestion(slug);
   if (!question) notFound();
 
   const [currency, rates, sid] = await Promise.all([currentCurrency(), comparisonRates(), sessionId()]);
   const summary = await summarize(question.slug);
   const existing = await findVisitorAnswer(sid, question.slug);
-  const versus = await challengeTarget(firstParam((await searchParams).vs), slug, sid);
+  const versus = await challengeTarget(firstParam(query.vs), slug, sid);
+  const noted = firstParam(query.noted) === "1";
   if (existing && versus) redirect(`/q/${slug}/card/${existing.id}?vs=${encodeURIComponent(versus.id)}`);
   const currencyName = getCurrency(currency).name;
   const theirs = versus ? formatMoney(versus.amount, versus.currency) : "";
@@ -68,6 +72,7 @@ export default async function QuestionPage({
         <span className="mono">{summary.count} prices named.</span> {typeHint(question.type)}. The middle stays hidden
         until you answer.
       </p>
+      <p className="method-note">{methodLine()}</p>
       {versus && !existing ? <p className="challenge-note">They named {theirs}. Your turn.</p> : null}
       {existing ? (
         <aside className="already">
@@ -88,6 +93,8 @@ export default async function QuestionPage({
           versus={versus?.id}
         />
       )}
+      {noted ? <p className="challenge-note">The desk has it. The lot stays up.</p> : null}
+      <ReportForm slug={question.slug} />
     </article>
   );
 }

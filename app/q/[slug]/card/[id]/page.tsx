@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { House } from "@/components/House";
 import { LotMark } from "@/components/LotMark";
+import { ReportForm } from "@/components/ReportForm";
 import { ShareBar } from "@/components/ShareBar";
 import { TagShell } from "@/components/TagShell";
 import { answeredSlugs, challengeTarget, findVisitorAnswer, findVisitorById, summarize } from "@/lib/community";
@@ -12,7 +14,7 @@ import { typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
 import { currentCurrency, sessionId } from "@/lib/session";
 import { placement } from "@/lib/stats";
-import { comparisonLine, lotLine, pairLine, spreadInsight } from "@/lib/voice";
+import { comparisonLine, lotLine, methodLine, pairLine, spreadInsight } from "@/lib/voice";
 
 export async function generateMetadata({
   params,
@@ -37,9 +39,10 @@ export default async function CardPage({
   searchParams,
 }: {
   params: Promise<{ slug: string; id: string }>;
-  searchParams: Promise<{ vs?: string | string[] }>;
+  searchParams: Promise<{ vs?: string | string[]; noted?: string | string[] }>;
 }) {
   const { slug, id } = await params;
+  const query = await searchParams;
   const question = await findQuestion(slug);
   const answer = await findVisitorById(id);
   if (!question || !answer || answer.questionSlug !== question.slug) notFound();
@@ -48,7 +51,8 @@ export default async function CardPage({
   const summary = await summarize(question.slug);
   const yours = answer.sessionId === sid;
   const mine = yours ? answer : await findVisitorAnswer(sid, question.slug);
-  const requested = await challengeTarget(firstParam((await searchParams).vs), question.slug, sid);
+  const requested = await challengeTarget(firstParam(query.vs), question.slug, sid);
+  const noted = firstParam(query.noted) === "1";
   const them = yours ? requested : mine ? answer : undefined;
   const showPair = Boolean(mine && them && mine.id !== them.id);
   const answered = await answeredSlugs(sid);
@@ -69,6 +73,8 @@ export default async function CardPage({
 
   return (
     <article className="result-page">
+      <div className="result-spread">
+        <div className="result-main">
       <p className="result-kicker">{yours ? "Your tag" : "A tag from the lot"}</p>
       <TagShell className="tag-result stamp-in">
         <div className="lot-head">
@@ -107,7 +113,15 @@ export default async function CardPage({
             {pairLine(question.type, mine.amountUsd, them.amountUsd)}
           </p>
         ) : null}
-        <p className="verdict">{comparisonLine(question.type, place)}</p>
+        <div className="verdict-row">
+          <p className="verdict">{comparisonLine(question.type, place)}</p>
+          <House
+            className="house-inline"
+            lowerPercent={place.lowerPercent}
+            yours={yours}
+            alone={place.tiedLot || summary.count < 2}
+          />
+        </div>
         <dl className="stat-row">
           <div>
             <dt>Responses</dt>
@@ -130,7 +144,16 @@ export default async function CardPage({
         <p className="rate-note">
           Comparison rates from {rates.label}. They line the answers up. Nothing on this tag is for sale.
         </p>
+        <p className="method-note">{methodLine()}</p>
       </TagShell>
+        </div>
+        <House
+          className="house-aside"
+          lowerPercent={place.lowerPercent}
+          yours={yours}
+          alone={place.tiedLot || summary.count < 2}
+        />
+      </div>
       {mine ? null : (
         <p className="challenge-row">
           <Link className="paddle" href={`/q/${question.slug}?vs=${answer.id}`}>
@@ -153,6 +176,8 @@ export default async function CardPage({
           Explore another lot
         </Link>
       </p>
+      {noted ? <p className="challenge-note">The desk has it. The tag stays up.</p> : null}
+      <ReportForm slug={question.slug} answerId={answer.id} versus={requested?.id} />
     </article>
   );
 }

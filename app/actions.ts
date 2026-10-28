@@ -3,7 +3,7 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { boardQuestions, findQuestion } from "@/lib/catalog";
-import { challengeTarget, findVisitorAnswer } from "@/lib/community";
+import { challengeTarget, findVisitorAnswer, findVisitorById } from "@/lib/community";
 import {
   MAX_USD,
   MIN_USD,
@@ -17,14 +17,18 @@ import {
 import { deskSecret, keysMatch } from "@/lib/desk";
 import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, uniqueSlug, unusedLot } from "@/lib/lots";
 import { comparisonRates } from "@/lib/rates";
+import { isReportReason } from "@/lib/reports";
 import { sessionId } from "@/lib/session";
 import {
   allowAnotherProposal,
+  allowAnotherReport,
   allowAnotherTag,
   approveProposal,
+  clearReport,
   proposals,
   rejectProposal,
   saveProposal,
+  saveReport,
   lookupVisitorAnswer,
   saveVisitorAnswer,
 } from "@/lib/store";
@@ -176,6 +180,51 @@ export async function unlockDesk(formData: FormData) {
     secure: process.env.NODE_ENV === "production",
   });
   redirect("/review");
+}
+
+function notedPath(slug: string, answerId: string, versus: string): string {
+  const params = new URLSearchParams();
+  if (/^[0-9a-f-]{36}$/i.test(versus)) params.set("vs", versus);
+  params.set("noted", "1");
+  const query = params.toString();
+  return answerId ? `/q/${slug}/card/${answerId}?${query}` : `/q/${slug}?${query}`;
+}
+
+export async function submitReport(_previous: SubmitState, formData: FormData): Promise<SubmitState> {
+  const slug = String(formData.get("slug") ?? "");
+  const answerId = String(formData.get("answerId") ?? "").trim();
+  const reason = String(formData.get("reason") ?? "");
+  if (!isReportReason(reason)) return { error: "Pick a reason." };
+
+  const question = await findQuestion(slug);
+  if (!question) return { error: "That lot is not on the board." };
+  if (answerId) {
+    const answer = await findVisitorById(answerId);
+    if (!answer || answer.questionSlug !== slug) return { error: "That tag is not on this lot." };
+  }
+
+  const sid = await sessionId();
+  if (!(await allowAnotherReport(sid))) {
+    return { error: "Easy. The desk has a limit. Try again in a little while." };
+  }
+
+  const saved = await saveReport({
+    id: crypto.randomUUID(),
+    sessionId: sid,
+    questionSlug: slug,
+    answerId: answerId || null,
+    reason,
+    status: "open",
+    createdAt: new Date().toISOString(),
+  });
+  if (saved === "exists") return { error: "You already sent this one to the desk." };
+  redirect(notedPath(slug, answerId, String(formData.get("versus") ?? "")));
+}
+
+export async function seenReport(formData: FormData) {
+  if (!(await deskOpen())) redirect("/review?denied=1");
+  const cleared = await clearReport(String(formData.get("id") ?? ""));
+  redirect(cleared ? "/review?cleared=1" : "/review");
 }
 
 export type ReviewState = { error: string | null };

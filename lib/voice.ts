@@ -42,6 +42,10 @@ export function pairLine(type: QuestionType, youUsd: number, themUsd: number): s
   return youHigher ? "You’d pay more than they would." : "You’d pay less than they would.";
 }
 
+export function methodLine(): string {
+  return "Anyone who opens this lot can name one price. The Internet’s Price is the middle of the people who named one, opening lot included. It is not a price for the whole world.";
+}
+
 export function lotLine(summary: { count: number; starterCount: number; visitorCount: number }): string {
   const opening = summary.starterCount === 1 ? "1 is the opening lot" : `${summary.starterCount} are the opening lot`;
   const visitors = summary.visitorCount === 1 ? "1 was named by a visitor" : `${summary.visitorCount} were named by visitors`;

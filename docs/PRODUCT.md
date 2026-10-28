@@ -84,7 +84,9 @@ That tag is the score. It is not an invented valuation. A separate numeric measu
 
 This version ships a starter catalog written for the product, in both question types. Each question includes an opening lot of starter answers so the first visitor has a crowd to compare against. The result tag says how many of the answers are from that opening lot and how many were named by visitors.
 
-Anyone can suggest a question without an account. The suggestion picks a type, and that type stays put. A format check and a duplicate check run first. A private desk approves or rejects it. A suggestion does not become a public question by itself. The person who suggested it does not set the opening middle. Reports and an AI reviewer are not part of this version.
+Anyone can suggest a question without an account. The suggestion picks a type, and that type stays put. A format check and a duplicate check run first. A private desk approves or rejects it. A suggestion does not become a public question by itself. The person who suggested it does not set the opening middle. An AI reviewer is not part of this version.
+
+Anyone can report a public lot or a printed tag. The report goes to the same private desk. Marking it seen does not take the lot or the tag down. One person can send a given target once.
 
 ## Keeping the results honest
 
@@ -96,8 +98,10 @@ This version:
 - headlines the median
 - shows the response count, including the opening-lot split
 - keeps extreme answers that pass the range
+- says, on the question and on the result tag, that anyone can name one price and that the Internet’s Price is the middle of the people who did
+- accepts a report on a lot or a tag and shows it on the private desk
 
-Later phases add accounts, stronger duplicate detection, suspicious-burst review, and reporting. Unusual opinions stay. Stuffing the lot is what gets limited.
+Later phases add optional accounts, stronger duplicate detection, and suspicious-burst review. Unusual opinions stay. Stuffing the lot is what gets limited. A report does not delete an answer.
 
 ## How the business can earn, later
 
@@ -123,4 +127,4 @@ Other actions used on the result: Reveal is the moment the tag prints. Challenge
 
 ## What this version is
 
-Phase 3 adds suggested lots and a private desk, on top of the Phase 2 rates. Answers and suggestions live in Neon when `DATABASE_URL` is set, and in local files when it is not, so a free host can keep them. The visual system is specified in `docs/DESIGN.md`. The build sequence is in `docs/PLAN.md`.
+Phase 4 adds a public methodology line and reports to the private desk, on top of suggested lots. Answers, suggestions, and reports live in Neon when `DATABASE_URL` is set, and in local files when it is not, so a free host can keep them. The visual system is specified in `docs/DESIGN.md`. The build sequence is in `docs/PLAN.md`.

@@ -43,6 +43,18 @@ export type Proposal = {
   createdAt: string;
 };
 
+export type ReportStatus = "open" | "cleared";
+
+export type Report = {
+  id: string;
+  sessionId: string;
+  questionSlug: string;
+  answerId: string | null;
+  reason: "stuffed" | "off" | "pull";
+  status: ReportStatus;
+  createdAt: string;
+};
+
 export type Summary = {
   count: number;
   starterCount: number;

@@ -32,7 +32,7 @@ npm run lint
 npm run build
 ```
 
-Without `DATABASE_URL`, visitor answers stay in untracked `data/answers.json` and suggestions in `data/suggestions.json`. The opening lot for the starter catalog lives in code.
+Without `DATABASE_URL`, visitor answers stay in untracked `data/answers.json`, suggestions in `data/suggestions.json`, and reports in `data/reports.json`. The opening lot for the starter catalog lives in code.
 
 ## Phase 2 — rates and place
 
@@ -43,7 +43,7 @@ Without `DATABASE_URL`, visitor answers stay in untracked `data/answers.json` an
 - A find field on every page matches a lot number or words from the title and the deck, then opens that slice of the board. The type filters still apply.
 - After a tag, the visitor gets one unanswered lot. Challenging a friend sends that tag. The friend names a price, and the two numbers print together.
 
-## Phase 3 — questions from the crowd (this build)
+## Phase 3 — questions from the crowd
 
 - Suggest a question. No account. The author picks the type. The type cannot be changed later.
 - Format check and an obvious-duplicate check. A suggestion does not publish itself.
@@ -51,7 +51,7 @@ Without `DATABASE_URL`, visitor answers stay in untracked `data/answers.json` an
 - A new lot can go up without a custom drawing.
 - Answers, suggestions, and the hourly limit are stored in Neon when `DATABASE_URL` is set. Without it, they stay in local files so this machine still runs. The Neon URL is a free Postgres. The site itself deploys on Vercel’s free plan. Frankfurter stays the free rate source.
 
-Reports and an AI reviewer wait until real suggestions exist. The starter catalog stays.
+An AI reviewer waits until real suggestions exist. The starter catalog stays. Reports are in Phase 4.
 
 ## Done, for Phase 3
 
@@ -61,15 +61,21 @@ Reports and an AI reviewer wait until real suggestions exist. The starter catalo
 - An approved lot joins the board, search, and “Another one,” with an opening lot around the middle set at the desk.
 - With `DATABASE_URL` unset, proposing and answering still work from the local files.
 
-## Phase 4 — harder to stuff, easier to find
+## Phase 4 — harder to stuff, easier to find (this build)
 
-- Accounts, optional, so a person can answer from more than one browser without double-counting.
+- A public methodology line on the question and on the result tag: anyone can name one price, and the median is those people, opening lot included.
+- A report on a lot or a tag. One report per person per target. It shows on the private desk. Clearing it means the desk has seen it. The tag stays up.
+- Accounts, optional, so a person can answer from more than one browser without double-counting. Waiting on a free mail provider.
 - Stronger limits on repeated sessions, automated bursts, and coordinated identical answers.
-- Public methodology line on each tag: who could answer, and that the median is those people.
 - Per-question pages tuned for search: stable titles, descriptions, and share images.
-- Reporting tools for the review queue.
 
 Extreme sincere answers stay. The work is against stuffing, not against weirdness.
+
+## Done, for this slice of Phase 4
+
+- The question page and the result tag say who could answer, and that the Internet’s Price is the middle of those answers.
+- Reporting a lot or a tag sends it to `/review`. A wrong reason is refused. Sending the same target again is refused.
+- The desk can mark a report seen. That does not remove the answer or the lot.
 
 ## Phase 5 — after people actually use it
 

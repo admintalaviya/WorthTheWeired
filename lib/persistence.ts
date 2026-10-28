@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import type { Answer, Proposal, ProposalStatus } from "./types";
+import type { Answer, Proposal, ProposalStatus, Report, ReportStatus } from "./types";
 
 const filePath = path.join(process.cwd(), "data", "answers.json");
 
@@ -99,6 +99,60 @@ export function writeProposals(proposals: Proposal[]) {
   const temporary = `${proposalPath}.tmp`;
   writeFileSync(temporary, JSON.stringify(proposals, null, 2));
   renameSync(temporary, proposalPath);
+}
+
+const reportPath = path.join(process.cwd(), "data", "reports.json");
+
+function isReportStatus(value: unknown): value is ReportStatus {
+  return value === "open" || value === "cleared";
+}
+
+function isReason(value: unknown): value is Report["reason"] {
+  return value === "stuffed" || value === "off" || value === "pull";
+}
+
+function asReport(value: unknown): Report | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const record = value as Partial<Report>;
+  if (
+    typeof record.id !== "string" ||
+    typeof record.sessionId !== "string" ||
+    typeof record.questionSlug !== "string" ||
+    !isReason(record.reason) ||
+    !isReportStatus(record.status) ||
+    typeof record.createdAt !== "string"
+  ) {
+    return undefined;
+  }
+  return {
+    id: record.id,
+    sessionId: record.sessionId,
+    questionSlug: record.questionSlug,
+    answerId: record.answerId ? record.answerId : null,
+    reason: record.reason,
+    status: record.status,
+    createdAt: record.createdAt,
+  };
+}
+
+export function readReports(): Report[] {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(reportPath, "utf8"));
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap((item) => {
+      const report = asReport(item);
+      return report ? [report] : [];
+    });
+  } catch {
+    return [];
+  }
+}
+
+export function writeReports(reports: Report[]) {
+  mkdirSync(path.dirname(reportPath), { recursive: true });
+  const temporary = `${reportPath}.tmp`;
+  writeFileSync(temporary, JSON.stringify(reports, null, 2));
+  renameSync(temporary, reportPath);
 }
 
 const hits = new Map<string, number[]>();

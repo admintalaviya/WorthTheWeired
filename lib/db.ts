@@ -1,6 +1,6 @@
 import { neon, type NeonDbError, type NeonQueryFunction } from "@neondatabase/serverless";
-import { readProposals, readVisitorAnswers } from "./persistence";
-import type { Answer, Proposal, ProposalStatus, Question, QuestionType } from "./types";
+import { readProposals, readReports, readVisitorAnswers } from "./persistence";
+import type { Answer, Proposal, ProposalStatus, Question, QuestionType, Report, ReportStatus } from "./types";
 
 type Sql = NeonQueryFunction<false, false>;
 type Row = Record<string, unknown>;
@@ -59,6 +59,17 @@ async function ensure(sql: Sql) {
   )`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS suggestions_slug ON suggestions (slug) WHERE slug IS NOT NULL`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS suggestions_lot ON suggestions (lot) WHERE lot IS NOT NULL`;
+  await sql`CREATE TABLE IF NOT EXISTS reports (
+    id text PRIMARY KEY,
+    session_id text NOT NULL,
+    question_slug text NOT NULL,
+    answer_id text NOT NULL DEFAULT '',
+    reason text NOT NULL,
+    status text NOT NULL,
+    created_at timestamptz NOT NULL,
+    cleared_at timestamptz
+  )`;
+  await sql`CREATE UNIQUE INDEX IF NOT EXISTS reports_once ON reports (session_id, question_slug, answer_id)`;
 
   for (const answer of readVisitorAnswers()) {
     await sql`INSERT INTO answers (id, question_slug, session_id, amount, currency, amount_usd, created_at)
@@ -73,6 +84,13 @@ async function ensure(sql: Sql) {
       ${proposal.slug}, ${proposal.lot}, ${proposal.medianUsd}, ${proposal.sigma}, ${proposal.count}, ${proposal.lowUsd},
       ${proposal.highUsd}, ${proposal.createdAt}
     ) ON CONFLICT DO NOTHING`;
+  }
+  for (const report of readReports()) {
+    await sql`INSERT INTO reports (id, session_id, question_slug, answer_id, reason, status, created_at)
+      VALUES (
+        ${report.id}, ${report.sessionId}, ${report.questionSlug}, ${report.answerId ?? ""},
+        ${report.reason}, ${report.status}, ${report.createdAt}
+      ) ON CONFLICT DO NOTHING`;
   }
 }
 
@@ -108,6 +126,14 @@ function stamp(value: unknown): string {
 
 function isType(value: string): value is QuestionType {
   return value === "name" || value === "worth";
+}
+
+function isReportStatus(value: string): value is ReportStatus {
+  return value === "open" || value === "cleared";
+}
+
+function isReason(value: string): value is Report["reason"] {
+  return value === "stuffed" || value === "off" || value === "pull";
 }
 
 function isStatus(value: string): value is ProposalStatus {
@@ -147,6 +173,22 @@ export function rowToProposal(row: Row): Proposal | undefined {
     count: maybeNum(row, "opening_count"),
     lowUsd: maybeNum(row, "low_usd"),
     highUsd: maybeNum(row, "high_usd"),
+    createdAt: stamp(row.created_at),
+  };
+}
+
+export function rowToReport(row: Row): Report | undefined {
+  const reason = text(row, "reason");
+  const status = text(row, "status");
+  const answerId = text(row, "answer_id");
+  if (!isReason(reason) || !isReportStatus(status) || !text(row, "id")) return undefined;
+  return {
+    id: text(row, "id"),
+    sessionId: text(row, "session_id"),
+    questionSlug: text(row, "question_slug"),
+    answerId: answerId || null,
+    reason,
+    status,
     createdAt: stamp(row.created_at),
   };
 }
