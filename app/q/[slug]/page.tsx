@@ -5,6 +5,8 @@ import { ChallengeBanner } from "@/components/ChallengeBanner";
 import { LotMark } from "@/components/LotMark";
 import { PriceForm } from "@/components/PriceForm";
 import { ReportForm } from "@/components/ReportForm";
+import { currentUser } from "@/lib/auth";
+import { deskSessions } from "@/lib/continuity";
 import { challengeTarget, findVisitorAnswer, summarize } from "@/lib/community";
 import {
   currencySymbol,
@@ -18,7 +20,8 @@ import { boardQuestions, findQuestion } from "@/lib/catalog";
 import { lotOfTheDay } from "@/lib/daily";
 import { typeHint, typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
-import { currentCurrency, sessionId } from "@/lib/session";
+import { currentCurrency } from "@/lib/session";
+import { lotMetadata } from "@/lib/seo";
 import { methodLine } from "@/lib/voice";
 
 export async function generateMetadata({
@@ -29,10 +32,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const question = await findQuestion(slug);
   if (!question) notFound();
-  return {
-    title: question.title,
-    description: question.deck,
-  };
+  return lotMetadata(question);
 }
 
 function firstParam(value: string | string[] | undefined): string {
@@ -51,15 +51,16 @@ export default async function QuestionPage({
   const question = await findQuestion(slug);
   if (!question) notFound();
 
-  const [currency, rates, sid, board] = await Promise.all([
+  const [currency, rates, sessions, board, user] = await Promise.all([
     currentCurrency(),
     comparisonRates(),
-    sessionId(),
+    deskSessions(),
     boardQuestions(),
+    currentUser(),
   ]);
   const summary = await summarize(question.slug);
-  const existing = await findVisitorAnswer(sid, question.slug);
-  const versus = await challengeTarget(firstParam(query.vs), slug, sid);
+  const existing = await findVisitorAnswer(sessions, question.slug, user?.id);
+  const versus = await challengeTarget(firstParam(query.vs), slug, sessions, user?.id);
   const noted = firstParam(query.noted) === "1";
   const daily = lotOfTheDay(board)?.slug === question.slug;
   if (existing && versus) redirect(`/q/${slug}/card/${existing.id}?vs=${encodeURIComponent(versus.id)}`);

@@ -8,8 +8,12 @@ import { lotOfTheDay } from "@/lib/daily";
 import { getQuestion } from "@/lib/questions";
 
 export const metadata: Metadata = {
-  title: "How much would it take?",
-  description: "Put a price on the ridiculous. Compare it with the internet.",
+  title: {
+    absolute: "WorthTheWeird — Ridiculous questions. Serious prices.",
+  },
+  description:
+    "Name a hypothetical price on an absurd situation, then see The Internet’s Price — the middle of the crowd. No auctions. No payments.",
+  alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {

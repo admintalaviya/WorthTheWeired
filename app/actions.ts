@@ -2,8 +2,12 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { createMagicToken, findUserByHandle, setUserHandle } from "@/lib/accounts";
+import { clearUserCookie, currentUser } from "@/lib/auth";
 import { boardQuestions, findQuestion } from "@/lib/catalog";
+import { authorForSession, deskSessions, ownsSession } from "@/lib/continuity";
 import { challengeTarget, findVisitorAnswer, findVisitorById } from "@/lib/community";
+import { followUser, unfollowUser } from "@/lib/follows";
 import {
   MAX_USD,
   MIN_USD,
@@ -15,21 +19,29 @@ import {
   toUsd,
 } from "@/lib/currency";
 import { deskSecret, keysMatch } from "@/lib/desk";
+import { formatHandle } from "@/lib/handle";
 import { lockGuess } from "@/lib/guess";
 import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, uniqueSlug, unusedLot } from "@/lib/lots";
+import { sendLotPrinted, sendMagicLink } from "@/lib/mail";
 import { comparisonRates } from "@/lib/rates";
 import { isReportReason } from "@/lib/reports";
 import { sessionId } from "@/lib/session";
+import { formatNote, isStampKind } from "@/lib/stamps";
 import {
   allowAnotherProposal,
   allowAnotherReport,
+  allowAnotherStamp,
   allowAnotherTag,
   approveProposal,
   clearReport,
+  clearTagStamp,
   proposals,
   rejectProposal,
   saveProposal,
   saveReport,
+  saveTagStamp,
+  setAnswerNote,
+  summarizeStamps,
   lookupVisitorAnswer,
   saveVisitorAnswer,
 } from "@/lib/store";
@@ -44,10 +56,12 @@ export async function submitPrice(_previous: SubmitState, formData: FormData): P
   if (!isCurrency(currency)) return { error: "Pick a currency the catalog can print." };
 
   const sid = await sessionId();
-  const versus = await challengeTarget(String(formData.get("versus") ?? ""), slug, sid);
+  const [sessions, user] = await Promise.all([deskSessions(), currentUser()]);
+  const userId = user?.id ?? null;
+  const versus = await challengeTarget(String(formData.get("versus") ?? ""), slug, sessions, userId);
   const withVersus = (cardId: string) =>
     versus ? `/q/${slug}/card/${cardId}?vs=${encodeURIComponent(versus.id)}` : `/q/${slug}/card/${cardId}`;
-  const existing = await findVisitorAnswer(sid, slug);
+  const existing = await findVisitorAnswer(sessions, slug, userId);
   if (existing) redirect(withVersus(existing.id));
 
   const rates = await comparisonRates();
@@ -69,11 +83,11 @@ export async function submitPrice(_previous: SubmitState, formData: FormData): P
       error: `That’s above the largest tag we print (${formatMoney(maximumAmount(currency, rates), currency)}).`,
     };
   }
-  if (!(await allowAnotherTag(sid))) {
+  if (!(await allowAnotherTag(sessions))) {
     return { error: "Easy. The paddle has a limit. Try another lot in a little while." };
   }
 
-  const again = await findVisitorAnswer(sid, slug);
+  const again = await findVisitorAnswer(sessions, slug, userId);
   if (again) redirect(withVersus(again.id));
 
   const guessAmount = parseAmount(String(formData.get("guess") ?? ""), currency);
@@ -84,19 +98,24 @@ export async function submitPrice(_previous: SubmitState, formData: FormData): P
     }
   }
 
+  const noted = formatNote(String(formData.get("note") ?? ""));
+  if (!noted.ok) return { error: noted.error };
+
   const id = crypto.randomUUID();
   const saved = await saveVisitorAnswer({
     id,
     questionSlug: slug,
     sessionId: sid,
+    userId,
     amount,
     currency,
     amountUsd,
+    note: noted.note,
     createdAt: new Date().toISOString(),
     source: "visitor",
   });
   if (saved === "exists") {
-    const raced = await lookupVisitorAnswer(sid, slug);
+    const raced = await lookupVisitorAnswer(sessions, slug, userId);
     if (raced) redirect(withVersus(raced.id));
     return { error: "That tag is already stamped." };
   }
@@ -125,12 +144,13 @@ export async function submitProposal(_previous: SubmitState, formData: FormData)
   if (!formatted.ok) return { error: formatted.error };
 
   const sid = await sessionId();
+  const sessions = await deskSessions();
   const held = await proposals();
-  const waiting = held.filter((proposal) => proposal.sessionId === sid && proposal.status === "pending");
+  const waiting = held.filter((proposal) => ownsSession(sessions, proposal.sessionId) && proposal.status === "pending");
   if (waiting.length >= 3) {
     return { error: "Three lots are already waiting on you. Let the desk catch up." };
   }
-  if (!(await allowAnotherProposal(sid))) {
+  if (!(await allowAnotherProposal(sessions))) {
     return { error: "Easy. The desk has a limit. Try another lot in a little while." };
   }
 
@@ -213,7 +233,8 @@ export async function submitReport(_previous: SubmitState, formData: FormData): 
   }
 
   const sid = await sessionId();
-  if (!(await allowAnotherReport(sid))) {
+  const sessions = await deskSessions();
+  if (!(await allowAnotherReport(sessions))) {
     return { error: "Easy. The desk has a limit. Try again in a little while." };
   }
 
@@ -277,7 +298,11 @@ export async function reviewLot(_previous: ReviewState, formData: FormData): Pro
       deck: held.deck,
       ...opening,
     });
-    if (result === "ok") redirect(`/review?printed=${encodeURIComponent(lot)}`);
+    if (result === "ok") {
+      const mail = await notifyProposer(held.sessionId, { title: held.title, lot, slug });
+      const params = new URLSearchParams({ printed: lot, mail });
+      redirect(`/review?${params.toString()}`);
+    }
     if (result === "missing") return { error: "That lot already left the desk." };
     usedSlugs.add(slug);
     usedLots.add(lot);
@@ -287,4 +312,138 @@ export async function reviewLot(_previous: ReviewState, formData: FormData): Pro
     lot = next;
   }
   return { error: "That lot number was just taken. Try the stamp again." };
+}
+
+async function notifyProposer(
+  proposalSessionId: string,
+  lot: { title: string; lot: string; slug: string },
+): Promise<"sent" | "skip" | "unset" | "fail"> {
+  const author = await authorForSession(proposalSessionId);
+  if (!author?.email) return "skip";
+  const result = await sendLotPrinted(author.email, lot);
+  if (result.sent) return "sent";
+  if (result.reason.includes("Mail is not set")) return "unset";
+  return "fail";
+}
+
+export type AccountState = {
+  error: string | null;
+  sent?: boolean;
+  link?: string | null;
+  note?: string | null;
+};
+
+export async function requestMagicLink(_previous: AccountState, formData: FormData): Promise<AccountState> {
+  const email = String(formData.get("email") ?? "");
+  const created = await createMagicToken(email);
+  if ("error" in created) return { error: created.error, sent: false, link: null, note: null };
+
+  const mail = await sendMagicLink(created.token.email, created.raw);
+  if (mail.sent) {
+    return { error: null, sent: true, link: null, note: "Check your email for a sign-in link. It expires in 20 minutes." };
+  }
+  return {
+    error: null,
+    sent: true,
+    link: mail.link,
+    note: mail.reason,
+  };
+}
+
+export async function saveHandle(_previous: AccountState, formData: FormData): Promise<AccountState> {
+  const user = await currentUser();
+  if (!user) return { error: "Sign in first.", sent: false, link: null, note: null };
+
+  const raw = String(formData.get("handle") ?? "");
+  if (!raw.trim()) {
+    const cleared = await setUserHandle(user.id, null);
+    if ("error" in cleared) return { error: cleared.error, sent: false, link: null, note: null };
+    return { error: null, sent: false, link: null, note: "Handle cleared. Your tags stay anonymous again." };
+  }
+
+  const formatted = formatHandle(raw);
+  if (!formatted.ok) return { error: formatted.error, sent: false, link: null, note: null };
+
+  const saved = await setUserHandle(user.id, formatted.handle);
+  if ("error" in saved) return { error: saved.error, sent: false, link: null, note: null };
+  return { error: null, sent: false, link: null, note: `You’re @${saved.handle} now.` };
+}
+
+export async function signOutAccount() {
+  await clearUserCookie();
+  redirect("/account");
+}
+
+export async function followHandle(formData: FormData) {
+  const user = await currentUser();
+  const handle = String(formData.get("handle") ?? "").trim().toLowerCase();
+  if (!user) redirect("/account");
+  const target = await findUserByHandle(handle);
+  if (!target?.handle) redirect("/explore");
+  await followUser(user.id, target.id);
+  redirect(`/u/${target.handle}`);
+}
+
+export async function unfollowHandle(formData: FormData) {
+  const user = await currentUser();
+  const handle = String(formData.get("handle") ?? "").trim().toLowerCase();
+  if (!user) redirect("/account");
+  const target = await findUserByHandle(handle);
+  if (!target?.handle) redirect("/explore");
+  await unfollowUser(user.id, target.id);
+  redirect(`/u/${target.handle}`);
+}
+
+export type NoteState = { error: string | null; note?: string | null };
+
+export async function saveTagNote(_previous: NoteState, formData: FormData): Promise<NoteState> {
+  const answerId = String(formData.get("answerId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const answer = await findVisitorById(answerId);
+  if (!answer || answer.questionSlug !== slug) return { error: "That tag is not on this lot." };
+
+  const [sessions, user] = await Promise.all([deskSessions(), currentUser()]);
+  const yours = ownsSession(sessions, answer.sessionId) || Boolean(user && answer.userId === user.id);
+  if (!yours) return { error: "Only the person who named this can add a line." };
+
+  const formatted = formatNote(String(formData.get("note") ?? ""));
+  if (!formatted.ok) return { error: formatted.error, note: answer.note };
+
+  const saved = await setAnswerNote(answer.id, formatted.note);
+  if (saved === "missing") return { error: "That tag left the board." };
+  redirect(`/q/${slug}/card/${answer.id}`);
+}
+
+export async function stampTag(formData: FormData) {
+  const answerId = String(formData.get("answerId") ?? "");
+  const slug = String(formData.get("slug") ?? "");
+  const kind = String(formData.get("stamp") ?? "");
+  const versus = String(formData.get("versus") ?? "");
+  const answer = await findVisitorById(answerId);
+  if (!answer || answer.questionSlug !== slug) redirect(`/explore`);
+  if (!isStampKind(kind)) redirect(`/q/${slug}/card/${answerId}`);
+
+  const [sessions, user, sid] = await Promise.all([deskSessions(), currentUser(), sessionId()]);
+  if (!(await allowAnotherStamp(sessions))) {
+    redirect(`/q/${slug}/card/${answerId}${versus ? `?vs=${encodeURIComponent(versus)}` : ""}`);
+  }
+
+  const summary = await summarizeStamps(answerId, sessions, user?.id);
+  if (summary.yours === kind) {
+    await clearTagStamp(answerId, sessions, user?.id);
+  } else {
+    await saveTagStamp({
+      id: crypto.randomUUID(),
+      answerId,
+      sessionId: sid,
+      userId: user?.id ?? null,
+      stamp: kind,
+      createdAt: new Date().toISOString(),
+    });
+  }
+
+  const params = new URLSearchParams();
+  if (/^[0-9a-f-]{36}$/i.test(versus)) params.set("vs", versus);
+  const query = params.toString();
+  redirect(`/q/${slug}/card/${answerId}${query ? `?${query}` : ""}`);
 }

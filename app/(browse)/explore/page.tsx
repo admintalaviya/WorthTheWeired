@@ -10,7 +10,13 @@ import type { QuestionType } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Explore the absurd",
-  description: "Ridiculous situations with hypothetical prices. Name yours, then see the middle of the crowd.",
+  description:
+    "Browse ridiculous hypothetical price questions. Filter by Name your price or What’s it worth, sort Hot, then stamp your number against The Internet’s Price.",
+  alternates: { canonical: "/explore" },
+  openGraph: {
+    title: "Explore the absurd · WorthTheWeird",
+    description: "Ridiculous situations. Hypothetical prices. See the middle of the crowd.",
+  },
 };
 
 const spans = [7, 5, 4, 8, 6, 6];

@@ -1532,3 +1532,213 @@ a {
     transform: none;
   }
 }
+
+.named-by {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+
+.tag-note {
+  margin: 0.55rem 0 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  font-style: italic;
+  max-width: 22rem;
+}
+
+.note-form {
+  margin-top: 1.1rem;
+  display: grid;
+  gap: 0.65rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+}
+
+.note-form .field {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.note-form .field span,
+.price-form .kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.note-form input,
+.note-input {
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid var(--ink);
+  background: var(--tag);
+  color: var(--ink);
+  width: 100%;
+}
+
+.note-input {
+  margin-top: 0.35rem;
+}
+
+.stamp-bar {
+  margin: 1.4rem 0 0.4rem;
+  max-width: 36rem;
+}
+
+.stamp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.stamp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  padding: 0.45rem 0.7rem;
+  border: 1.5px solid var(--ink);
+  background: var(--tag);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.stamp-chip.is-yours,
+.stamp-chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--tag);
+}
+
+.follow-form,
+.follow-hint {
+  margin: 1rem 0 0;
+}
+
+.follow-hint {
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.desk-watch {
+  list-style: none;
+  margin: 0.8rem 0 1.4rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.desk-watch li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.account-page {
+  max-width: 34rem;
+  padding: 0.5rem 0 2.5rem;
+}
+
+.account-page h1 {
+  margin: 0.35rem 0 0;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+
+.account-form,
+.account-panel {
+  margin-top: 1.4rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.account-form .field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.account-form .field span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.account-form input {
+  font: inherit;
+  font-size: 1.05rem;
+  padding: 0.7rem 0.85rem;
+  border: 1.5px solid var(--ink);
+  background: var(--tag);
+  color: var(--ink);
+  border-radius: 0;
+}
+
+.field-hint,
+.account-note,
+.account-email,
+.account-profile-link,
+.empty-note {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.account-link-box {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1.5px dashed var(--ink);
+  background: color-mix(in srgb, var(--tag) 70%, var(--paper));
+  word-break: break-all;
+}
+
+.account-link-box a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.profile-tags {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.profile-tags a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.65rem 1rem;
+  align-items: baseline;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  color: inherit;
+  text-decoration: none;
+}
+
+.profile-title {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.profile-price {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 640px) {
+  .profile-tags a {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+}

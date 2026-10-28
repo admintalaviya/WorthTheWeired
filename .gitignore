@@ -11,6 +11,10 @@ data/suggestions.json
 data/suggestions.json.tmp
 data/reports.json
 data/reports.json.tmp
+data/accounts.json
+data/accounts.json.tmp
+data/stamps.json
+data/stamps.json.tmp
 .env
 .env.*
 !.env.example

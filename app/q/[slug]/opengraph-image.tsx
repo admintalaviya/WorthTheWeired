@@ -4,7 +4,7 @@ import { typeLabel } from "@/lib/questions";
 import { brandFonts, ShareCard } from "@/lib/share-image";
 
 export const runtime = "nodejs";
-export const alt = "A WorthTheWeird question";
+export const alt = "WorthTheWeird lot — name a hypothetical price";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

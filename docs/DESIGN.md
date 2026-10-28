@@ -39,7 +39,7 @@ Ink on paper and violet on tag both clear body-text contrast. Yellow is a sticke
 
 ## Layout
 
-The homepage is a poster. "How much / would it / take?" is set as three lines, with one action: Name your price. Explore the absurd and Propose a lot are cut-corner buttons in the header. A featured tag sits beside the poster. Below, two real questions explain the two types. There is no feature row, no icon steps, and no logo farm.
+The homepage is a poster. "How much / would it / take?" is set as three lines, with one action: Name your price. Explore the absurd, Propose a lot, Digest (when signed in), and Account (or @handle when signed in) are cut-corner buttons in the header. A featured tag sits beside the poster. Below, two real questions explain the two types. There is no feature row, no icon steps, and no logo farm. When a tag has a handle, “Named by @handle” sits under the named price in mono, linking to `/u/[handle]`. Profiles offer Follow; Digest is a list of followed tags, not a comment feed. On a result tag, an optional italic one-liner sits under the named price. Stamp chips (Wild / Same / Too light / Too heavy) sit under the tag shell as cut-corner inventory buttons, not hearts or emoji.
 
 Explore is a composed 12-column board. Tags span 7, 5, 4, 8, 6, 6, then the pattern repeats, so rows finish. Width varies. Type size does not bounce around at random. On a phone the board is one column.
 

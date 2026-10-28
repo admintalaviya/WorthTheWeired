@@ -130,6 +130,18 @@ export function PriceForm({
               );
             })}
           </div>
+          <label htmlFor="note" className="kicker">
+            Why (optional)
+          </label>
+          <input
+            id="note"
+            name="note"
+            type="text"
+            maxLength={120}
+            autoComplete="off"
+            placeholder="One plain line. No links."
+            className="note-input"
+          />
           {state.error ? (
             <p className="form-error" role="alert">
               {state.error}

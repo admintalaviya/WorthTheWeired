@@ -6,7 +6,8 @@ import { seenReport, unlockDesk } from "@/app/actions";
 import { findQuestion } from "@/lib/catalog";
 import { deskSecret, keysMatch } from "@/lib/desk";
 import { reasonLabel } from "@/lib/reports";
-import { proposals, reports, usingDatabase } from "@/lib/store";
+import { proposals, reports, usingDatabase, visitorAnswers } from "@/lib/store";
+import { watchFlags } from "@/lib/watch";
 
 export const metadata: Metadata = {
   title: "The desk",
@@ -23,6 +24,7 @@ export default async function ReviewPage({
   searchParams: Promise<{
     denied?: string | string[];
     printed?: string | string[];
+    mail?: string | string[];
     left?: string | string[];
     cleared?: string | string[];
   }>;
@@ -31,6 +33,7 @@ export default async function ReviewPage({
   const params = await searchParams;
   const denied = firstParam(params.denied) === "1";
   const printed = firstParam(params.printed);
+  const mail = firstParam(params.mail);
   const left = firstParam(params.left) === "1";
   const cleared = firstParam(params.cleared) === "1";
 
@@ -75,17 +78,55 @@ export default async function ReviewPage({
   const titled = await Promise.all(
     openReports.map(async (report) => ({ report, question: await findQuestion(report.questionSlug) })),
   );
+  const flags = watchFlags(await visitorAnswers());
 
   return (
     <article className="question-page">
       <p className="eyebrow">The desk</p>
       <h1>{waiting.length === 0 ? "No lots are waiting." : "Lots waiting"}</h1>
       <p className="fine">{usingDatabase() ? "Writing to Neon." : "Writing on this machine, until DATABASE_URL is set."}</p>
-      {printed ? <p className="challenge-note">Lot {printed} is on the board.</p> : null}
+      {printed ? (
+        <p className="challenge-note">
+          Lot {printed} is on the board.
+          {mail === "sent"
+            ? " The proposer was emailed."
+            : mail === "unset"
+              ? " Mail is not set, so no email left."
+              : mail === "fail"
+                ? " The print email did not leave."
+                : mail === "skip"
+                  ? " No account on that proposal — no email."
+                  : ""}
+        </p>
+      ) : null}
       {left ? <p className="challenge-note">Left off the board.</p> : null}
       {waiting.map((proposal) => (
         <DeskCard key={proposal.id} proposal={proposal} />
       ))}
+      <h2 className="desk-heading">Watch</h2>
+      {flags.length === 0 ? (
+        <p className="deck">No burst or identical-stamp flags right now.</p>
+      ) : (
+        <ul className="desk-watch">
+          {flags.map((flag) =>
+            flag.kind === "burst" ? (
+              <li key={`burst-${flag.sessionId}`}>
+                <span className="stamp">Burst</span>
+                Session {flag.sessionId.slice(0, 8)}… stamped {flag.count} tags in {flag.windowMinutes} minutes.
+              </li>
+            ) : (
+              <li key={`identical-${flag.questionSlug}-${flag.amountUsd}`}>
+                <span className="stamp">Identical</span>
+                <Link className="text-link" href={`/q/${flag.questionSlug}`}>
+                  {flag.questionSlug}
+                </Link>
+                : {flag.sessionCount} sessions named about ${flag.amountUsd.toLocaleString("en-US")} in the last hour (
+                {flag.count} tags).
+              </li>
+            ),
+          )}
+        </ul>
+      )}
       <h2 className="desk-heading">Reports</h2>
       {cleared ? <p className="challenge-note">Seen. It stays on the board.</p> : null}
       {titled.length === 0 ? <p className="deck">Nothing has been reported.</p> : null}

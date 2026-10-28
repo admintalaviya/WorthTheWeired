@@ -32,7 +32,7 @@ npm run lint
 npm run build
 ```
 
-Without `DATABASE_URL`, visitor answers stay in untracked `data/answers.json`, suggestions in `data/suggestions.json`, and reports in `data/reports.json`. The opening lot for the starter catalog lives in code.
+Without `DATABASE_URL`, visitor answers stay in untracked `data/answers.json`, suggestions in `data/suggestions.json`, reports in `data/reports.json`, and accounts in `data/accounts.json`. The opening lot for the starter catalog lives in code.
 
 ## Phase 2 — rates and place
 
@@ -65,9 +65,11 @@ An AI reviewer waits until real suggestions exist. The starter catalog stays. Re
 
 - A public methodology line on the question and on the result tag: anyone can name one price, and the median is those people, opening lot included.
 - A report on a lot or a tag. One report per person per target. It shows on the private desk. Clearing it means the desk has seen it. The tag stays up.
-- Accounts, optional, so a person can answer from more than one browser without double-counting. Waiting on a free mail provider.
-- Stronger limits on repeated sessions, automated bursts, and coordinated identical answers.
-- Per-question pages tuned for search: stable titles, descriptions, and share images.
+- Accounts, optional: magic link, optional handle, `/u/[handle]`, “Named by” on tags. No login wall. Resend when `RESEND_API_KEY` is set; otherwise the link prints on `/account` for local use.
+- Slice B: merge tags and proposals across a person’s linked sessions; optional email when a proposed lot prints.
+- Slice C: one answer per signed-in person per lot across browsers; burst and identical-answer watch on the desk.
+- Slice D: follow a handle / light digest. Country band waits until answers carry place signals.
+- Per-question pages tuned for search: stable titles, descriptions, canonical URLs, sitemap/robots, and share images.
 
 Extreme sincere answers stay. The work is against stuffing, not against weirdness.
 
@@ -79,6 +81,12 @@ Extreme sincere answers stay. The work is against stuffing, not against weirdnes
 - A portrait story card downloads from each result. Challenge landing and the duel card make a paired tag shareable.
 - Lot of the day rotates by UTC date. Naming a price can lock a guess of the Internet first.
 - Explore can sort Hot by recent visitor tags. The starter catalog grew so the board has more lots to cycle.
+- Optional accounts: `/account` magic link, optional handle, public `/u/[handle]`, “Named by @handle” on result tags when set. Guests still name every price.
+- Continuity: a signed-in person’s tags and proposals follow every linked browser. Naming again opens the existing tag. Propose receipts stay visible across those sessions. When the desk prints a lot, the proposer gets an email if they signed in on that session and mail is set.
+- Honesty: signed-in tags store `user_id` with a unique lot constraint. Signing in claims guest tags from that browser. The desk shows burst and identical-stamp watches (flags only; tags stay up).
+- Follow + digest: follow a handle from `/u/[handle]`; `/digest` lists recent tags from people you follow. No comments, points, or coins.
+- Tag stamps + reason: optional one-line note on a named price; stamps Wild / Same / Too light / Too heavy (one per person, toggle to clear). Not a comment feed.
+- Search + ship: lot metadata/OG/canonicals, `/sitemap.xml`, `/robots.txt`, `metadataBase`, and `docs/SHIP.md` for Neon + Resend + Vercel.
 
 ## Phase 5 — after people actually use it
 
@@ -92,7 +100,7 @@ Virtual currency and real-money bidding stay out unless the product is deliberat
 
 - Next.js (App Router), TypeScript, React, Tailwind as the layout utility under a custom design system.
 - Neon Postgres, via `DATABASE_URL`, replaces the JSON files on the free host. The files remain the fallback when that variable is unset. The hourly submit count moves with the answers, because a serverless machine forgets an in-memory limit.
-- Session cookie `wtw_sid` identifies a browser. Currency cookie `wtw_ccy` is the visitor's choice.
+- Session cookie `wtw_sid` identifies a browser. Currency cookie `wtw_ccy` is the visitor's choice. Optional account cookie `wtw_uid` links a signed-in user; sessions map to users in `session_users` / the accounts file.
 - Statistics are computed from stored answers. The median is the headline. The average is shown beside it so a wild tag is visible and not in charge.
 - Share images are generated, using the same paper, ink, and type as the site.
 

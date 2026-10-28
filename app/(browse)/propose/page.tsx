@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProposeForm } from "@/components/ProposeForm";
-import { sessionId } from "@/lib/session";
+import { deskSessions, ownsSession } from "@/lib/continuity";
 import { proposals } from "@/lib/store";
 
 export const metadata: Metadata = {
@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function ProposePage() {
-  const sid = await sessionId();
+  const sessions = await deskSessions();
   const mine = (await proposals())
-    .filter((proposal) => proposal.sessionId === sid)
+    .filter((proposal) => ownsSession(sessions, proposal.sessionId))
     .slice(-5)
     .reverse();
 

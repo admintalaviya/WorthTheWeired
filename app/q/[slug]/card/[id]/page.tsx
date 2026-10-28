@@ -4,9 +4,14 @@ import { notFound } from "next/navigation";
 import { DuelCard } from "@/components/DuelCard";
 import { House } from "@/components/House";
 import { LotMark } from "@/components/LotMark";
+import { NoteForm } from "@/components/NoteForm";
 import { ReportForm } from "@/components/ReportForm";
 import { ShareBar } from "@/components/ShareBar";
+import { StampBar } from "@/components/StampBar";
 import { TagShell } from "@/components/TagShell";
+import { findUserBySession } from "@/lib/accounts";
+import { currentUser } from "@/lib/auth";
+import { deskSessions, ownsSession } from "@/lib/continuity";
 import { answeredSlugs, challengeTarget, findVisitorAnswer, findVisitorById, summarize } from "@/lib/community";
 import { formatMoney, fromUsd } from "@/lib/currency";
 import { readGuess } from "@/lib/guess";
@@ -14,8 +19,10 @@ import { nextLot } from "@/lib/next-lot";
 import { boardQuestions, findQuestion } from "@/lib/catalog";
 import { typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
-import { currentCurrency, sessionId } from "@/lib/session";
+import { currentCurrency } from "@/lib/session";
 import { placement } from "@/lib/stats";
+import { lotCardMetadata } from "@/lib/seo";
+import { summarizeStamps } from "@/lib/store";
 import { comparisonLine, guessLine, lotLine, methodLine, pairLine, spreadInsight } from "@/lib/voice";
 
 export async function generateMetadata({
@@ -27,10 +34,7 @@ export async function generateMetadata({
   const question = await findQuestion(slug);
   const answer = await findVisitorById(id);
   if (!question || !answer || answer.questionSlug !== question.slug) notFound();
-  return {
-    title: `The Internet’s Price for lot ${question.lot}`,
-    description: question.title,
-  };
+  return lotCardMetadata(question);
 }
 
 function firstParam(value: string | string[] | undefined): string {
@@ -50,15 +54,24 @@ export default async function CardPage({
   const answer = await findVisitorById(id);
   if (!question || !answer || answer.questionSlug !== question.slug) notFound();
 
-  const [currency, rates, sid] = await Promise.all([currentCurrency(), comparisonRates(), sessionId()]);
-  const summary = await summarize(question.slug);
-  const yours = answer.sessionId === sid;
-  const mine = yours ? answer : await findVisitorAnswer(sid, question.slug);
-  const requested = await challengeTarget(firstParam(query.vs), question.slug, sid);
+  const [currency, rates, sessions, author, user] = await Promise.all([
+    currentCurrency(),
+    comparisonRates(),
+    deskSessions(),
+    findUserBySession(answer.sessionId),
+    currentUser(),
+  ]);
+  const [summary, stamps] = await Promise.all([
+    summarize(question.slug),
+    summarizeStamps(answer.id, sessions, user?.id),
+  ]);
+  const yours = ownsSession(sessions, answer.sessionId) || Boolean(user && answer.userId === user.id);
+  const mine = yours ? answer : await findVisitorAnswer(sessions, question.slug, user?.id);
+  const requested = await challengeTarget(firstParam(query.vs), question.slug, sessions, user?.id);
   const noted = firstParam(query.noted) === "1";
   const them = yours ? requested : mine ? answer : undefined;
   const showPair = Boolean(mine && them && mine.id !== them.id);
-  const answered = await answeredSlugs(sid);
+  const answered = await answeredSlugs(sessions);
   if (mine) answered.add(question.slug);
   const upcoming = mine ? nextLot(await boardQuestions(), answered, question.slug) : undefined;
   const place = placement(answer.amountUsd, summary.amountsUsd);
@@ -101,6 +114,15 @@ export default async function CardPage({
           <div>
             <p className="kicker">{yours ? "You named" : "They named"}</p>
             <p className="price-figure">{named}</p>
+            {author?.handle ? (
+              <p className="named-by mono">
+                Named by{" "}
+                <Link className="text-link" href={`/u/${author.handle}`}>
+                  @{author.handle}
+                </Link>
+              </p>
+            ) : null}
+            {answer.note ? <p className="tag-note">“{answer.note}”</p> : null}
           </div>
           <div>
             <p className="kicker">The Internet’s Price</p>
@@ -156,6 +178,7 @@ export default async function CardPage({
           Comparison rates from {rates.label}. They line the answers up. Nothing on this tag is for sale.
         </p>
         <p className="method-note">{methodLine()}</p>
+        {yours ? <NoteForm slug={question.slug} answerId={answer.id} note={answer.note} /> : null}
       </TagShell>
         </div>
         <House
@@ -165,6 +188,14 @@ export default async function CardPage({
           alone={place.tiedLot || summary.count < 2}
         />
       </div>
+      <StampBar
+        slug={question.slug}
+        answerId={answer.id}
+        versus={requested?.id}
+        counts={stamps.counts}
+        yours={stamps.yours}
+        total={stamps.total}
+      />
       {mine ? null : (
         <p className="challenge-row">
           <Link className="paddle" href={`/q/${question.slug}?vs=${answer.id}`}>

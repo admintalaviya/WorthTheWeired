@@ -18,9 +18,11 @@ export function openingAnswers(question: Question, seed: number): Answer[] {
     id: `starter-${question.slug}-${index}`,
     questionSlug: question.slug,
     sessionId: "starter",
+    userId: null,
     amount: amountUsd,
     currency: "USD",
     amountUsd,
+    note: null,
     createdAt: "2026-10-01T00:00:00.000Z",
     source: "starter" as const,
   }));

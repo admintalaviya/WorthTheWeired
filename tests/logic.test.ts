@@ -20,6 +20,12 @@ import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, unusedLot } f
 import { nextLot } from "../lib/next-lot.ts";
 import { questions } from "../lib/questions.ts";
 import { filterQuestions } from "../lib/search.ts";
+import { formatHandle, normalizeHandle } from "../lib/handle.ts";
+import { ownsSession } from "../lib/sessions.ts";
+import { siteUrl } from "../lib/site.ts";
+import { formatNote, isStampKind } from "../lib/stamps.ts";
+import { burstFlags, identicalFlags } from "../lib/watch.ts";
+import type { Answer } from "../lib/types.ts";
 import { isReportReason } from "../lib/reports.ts";
 import { median, placement } from "../lib/stats.ts";
 import { comparisonLine, guessLine, methodLine, pairLine } from "../lib/voice.ts";
@@ -245,4 +251,79 @@ test("a proposed lot that repeats pizza stays off the board", () => {
 test("money formatting keeps a currency symbol", () => {
   assert.match(formatMoney(500, "USD"), /\$|US/);
   assert.match(formatMoney(47560, "INR"), /₹|INR/);
+});
+
+test("handles normalize and reject reserved names", () => {
+  assert.equal(normalizeHandle("  Weird_One "), "weird_one");
+  assert.equal(formatHandle("ab").ok, false);
+  assert.equal(formatHandle("1abc").ok, false);
+  assert.equal(formatHandle("admin").ok, false);
+  const ok = formatHandle("Weird_One");
+  assert.equal(ok.ok, true);
+  if (ok.ok) assert.equal(ok.handle, "weird_one");
+});
+
+test("linked sessions own each other’s tags", () => {
+  const desk = ["browser-a", "browser-b"];
+  assert.equal(ownsSession(desk, "browser-a"), true);
+  assert.equal(ownsSession(desk, "browser-b"), true);
+  assert.equal(ownsSession(desk, "stranger"), false);
+});
+
+function visitor(partial: Partial<Answer> & Pick<Answer, "id" | "sessionId" | "questionSlug" | "amountUsd" | "createdAt">): Answer {
+  return {
+    amount: partial.amountUsd,
+    currency: "USD",
+    userId: null,
+    note: null,
+    source: "visitor",
+    ...partial,
+  };
+}
+
+test("burst watch flags a session that stamps many tags fast", () => {
+  const now = Date.parse("2026-10-28T12:00:00.000Z");
+  const answers = Array.from({ length: 8 }, (_, index) =>
+    visitor({
+      id: `b${index}`,
+      sessionId: "speedy",
+      questionSlug: `lot-${index}`,
+      amountUsd: 100 + index,
+      createdAt: new Date(now - index * 30_000).toISOString(),
+    }),
+  );
+  const flags = burstFlags(answers, now);
+  assert.equal(flags.length, 1);
+  assert.equal(flags[0]?.count, 8);
+});
+
+test("identical watch flags many sessions naming the same USD on one lot", () => {
+  const now = Date.parse("2026-10-28T12:00:00.000Z");
+  const answers = Array.from({ length: 5 }, (_, index) =>
+    visitor({
+      id: `i${index}`,
+      sessionId: `s${index}`,
+      questionSlug: "pizza-year",
+      amountUsd: 1000,
+      createdAt: new Date(now - index * 60_000).toISOString(),
+    }),
+  );
+  const flags = identicalFlags(answers, now);
+  assert.equal(flags.length, 1);
+  assert.equal(flags[0]?.sessionCount, 5);
+  assert.equal(flags[0]?.questionSlug, "pizza-year");
+});
+
+test("tag notes stay short and link-free", () => {
+  assert.equal(formatNote("").ok, true);
+  assert.equal(formatNote("  traffic is hell  ").ok, true);
+  const linked = formatNote("see https://example.com");
+  assert.equal(linked.ok, false);
+  assert.equal(isStampKind("wild"), true);
+  assert.equal(isStampKind("upvote"), false);
+});
+
+test("site URLs stay absolute for search and mail", () => {
+  assert.match(siteUrl("/"), /^https?:\/\//);
+  assert.match(siteUrl("/q/pizza-year"), /\/q\/pizza-year$/);
 });
