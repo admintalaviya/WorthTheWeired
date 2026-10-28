@@ -124,7 +124,7 @@ export function bookFromFeed(payload: unknown): RateBook | null {
 }
 
 export function selectableCurrencies(book: RateBook, current?: string): Currency[] {
-  const listed = currencies.filter((currency) => {
+  const listed: Currency[] = currencies.filter((currency) => {
     const rate = book.perUsd[currency.code];
     return typeof rate === "number" && rate > 0;
   });
