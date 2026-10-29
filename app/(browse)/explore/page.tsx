@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { LotFind } from "@/components/LotFind";
 import { Misprint } from "@/components/Misprint";
 import { PriceTag } from "@/components/PriceTag";
 import { recentVisitorCount, summarize } from "@/lib/community";
@@ -83,7 +85,11 @@ export default async function ExplorePage({
           One pile asks what you would need to be paid. The other asks what you would pay. Each question keeps its own
           answers.
         </p>
+        <Suspense fallback={<div className="lot-find" aria-hidden="true" />}>
+          <LotFind />
+        </Suspense>
         <nav className="filters" aria-label="Question types">
+          <span className="filter-label">Pile</span>
           <Link href={boardHref(undefined, query, sort)} aria-current={filter ? undefined : "page"}>
             All lots
           </Link>
@@ -95,6 +101,7 @@ export default async function ExplorePage({
           </Link>
         </nav>
         <nav className="filters sort-filters" aria-label="Board order">
+          <span className="filter-label">Order</span>
           <Link href={boardHref(filter, query, "board")} aria-current={sort === "board" ? "page" : undefined}>
             Catalog
           </Link>

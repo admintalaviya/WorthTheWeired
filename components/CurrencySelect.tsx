@@ -26,7 +26,7 @@ export function CurrencySelect({ current, codes }: { current: string; codes: str
         ))}
       </select>
       <button type="submit" className="currency-set">
-        Set
+        Set currency
       </button>
     </form>
   );

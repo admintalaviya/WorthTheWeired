@@ -121,11 +121,11 @@ Clever, short, and a little surprising. Headlines sound like a friend sent them.
 Homepage headline: How much would it take?
 Supporting line: Put a price on the ridiculous. Compare it with the internet.
 Primary action: Name your price.
-Secondary action: Explore the absurd, in the header.
+Secondary action: Explore the absurd, in the header. Propose a lot sits beside it; Digest and Account fold under The desk when signed in. Find a lot lives on Explore.
 
 Other actions used on the result: Reveal is the moment the tag prints. Challenge a friend. Save story card. Copy this tag.
 
-Lot of the day is one question for the whole world that UTC day. A visitor can guess the Internet’s Price before naming their own. Explore can show Hot lots, led by recent visitor tags.
+Lot of the day is one question for the whole world that UTC day. Explore can show Hot lots, led by recent visitor tags.
 
 ## What this version is
 

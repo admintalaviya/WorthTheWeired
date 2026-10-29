@@ -14,7 +14,9 @@ export function ChallengeBanner({
       <p className="kicker">A challenge</p>
       <p className="duel-line">They named {theirs}.</p>
       <p className="duel-sub">
-        {type === "name" ? "Name yours. The two tags print together." : "Name what it’s worth. The two tags print together."}
+        {type === "name"
+          ? "Name your price. The two tags print together."
+          : "Say what it’s worth. The two tags print together."}
       </p>
     </aside>
   );

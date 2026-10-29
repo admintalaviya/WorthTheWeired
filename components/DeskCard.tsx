@@ -12,14 +12,46 @@ export function DeskCard({ proposal }: { proposal: Proposal }) {
   return (
     <form action={action} className="desk-lot">
       <input type="hidden" name="id" value={proposal.id} />
-      <p className="stamp">{proposal.type === "name" ? "Name your price" : "What’s it worth"}</p>
-      <h2>{proposal.title}</h2>
-      <p>{proposal.deck}</p>
+      <fieldset className="type-picks">
+        <legend className="kicker">Pile</legend>
+        <label>
+          <input type="radio" name="type" value="name" defaultChecked={proposal.type === "name"} required />
+          Name your price
+        </label>
+        <label>
+          <input type="radio" name="type" value="worth" defaultChecked={proposal.type === "worth"} required />
+          What’s it worth
+        </label>
+      </fieldset>
+      <label className="kicker" htmlFor={`title-${proposal.id}`}>
+        Question
+      </label>
+      <input
+        id={`title-${proposal.id}`}
+        name="title"
+        type="text"
+        defaultValue={proposal.title}
+        required
+        maxLength={160}
+        autoComplete="off"
+      />
+      <label className="kicker" htmlFor={`deck-${proposal.id}`}>
+        Catch
+      </label>
+      <input
+        id={`deck-${proposal.id}`}
+        name="deck"
+        type="text"
+        defaultValue={proposal.deck}
+        required
+        maxLength={200}
+        autoComplete="off"
+      />
       <label className="kicker" htmlFor={`middle-${proposal.id}`}>
         Opening middle, USD
       </label>
       <input id={`middle-${proposal.id}`} name="middle" inputMode="decimal" autoComplete="off" placeholder="100" />
-      <p className="fine">This prints the opening lot. The person who proposed the question does not choose it.</p>
+      <p className="fine">Fix the pile and the wording before it prints. The proposer does not choose the opening middle.</p>
       {state.error ? (
         <p className="form-error" role="alert">
           {state.error}

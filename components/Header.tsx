@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Suspense } from "react";
 import { CurrencySelect } from "./CurrencySelect";
-import { LotFind } from "./LotFind";
+import { DeskNav } from "./DeskNav";
+import { HeaderTagline } from "./HeaderTagline";
 import { Wordmark } from "./Wordmark";
 
 export function Header({
@@ -18,7 +18,7 @@ export function Header({
   return (
     <header className="site-header">
       <Wordmark />
-      <p className="header-tagline">Ridiculous questions. Serious prices.</p>
+      <HeaderTagline />
       <div className="header-tools">
         <Link href="/explore" className="nav-paddle">
           Explore the absurd
@@ -26,19 +26,9 @@ export function Header({
         <Link href="/propose" className="nav-paddle is-outline">
           Propose a lot
         </Link>
-        {showDigest ? (
-          <Link href="/digest" className="nav-paddle is-outline">
-            Digest
-          </Link>
-        ) : null}
-        <Link href="/account" className="nav-paddle is-outline">
-          {accountLabel ?? "Account"}
-        </Link>
+        <DeskNav accountLabel={accountLabel ?? "Account"} showDigest={Boolean(showDigest)} />
         <CurrencySelect current={currency} codes={codes} />
       </div>
-      <Suspense fallback={<div className="lot-find" aria-hidden="true" />}>
-        <LotFind />
-      </Suspense>
     </header>
   );
 }

@@ -79,7 +79,7 @@ Extreme sincere answers stay. The work is against stuffing, not against weirdnes
 - Reporting a lot or a tag sends it to `/review`. A wrong reason is refused. Sending the same target again is refused.
 - The desk can mark a report seen. That does not remove the answer or the lot.
 - A portrait story card downloads from each result. Challenge landing and the duel card make a paired tag shareable.
-- Lot of the day rotates by UTC date. Naming a price can lock a guess of the Internet first.
+- Lot of the day rotates by UTC date. Naming a price is one step (no separate guess).
 - Explore can sort Hot by recent visitor tags. The starter catalog grew so the board has more lots to cycle.
 - Optional accounts: `/account` magic link, optional handle, public `/u/[handle]`, “Named by @handle” on result tags when set. Guests still name every price.
 - Continuity: a signed-in person’s tags and proposals follow every linked browser. Naming again opens the existing tag. Propose receipts stay visible across those sessions. When the desk prints a lot, the proposer gets an email if they signed in on that session and mail is set.

@@ -8,21 +8,14 @@ import { ReportForm } from "@/components/ReportForm";
 import { currentUser } from "@/lib/auth";
 import { deskSessions } from "@/lib/continuity";
 import { challengeTarget, findVisitorAnswer, summarize } from "@/lib/community";
-import {
-  currencySymbol,
-  formatMoney,
-  getCurrency,
-  maximumAmount,
-  minimumAmount,
-  quickPicks,
-} from "@/lib/currency";
+import { currencySymbol, formatMoney, minimumAmount, quickPicks } from "@/lib/currency";
 import { boardQuestions, findQuestion } from "@/lib/catalog";
 import { lotOfTheDay } from "@/lib/daily";
 import { typeHint, typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
 import { currentCurrency } from "@/lib/session";
 import { lotMetadata } from "@/lib/seo";
-import { methodLine } from "@/lib/voice";
+import { methodLine, methodSummary } from "@/lib/voice";
 
 export async function generateMetadata({
   params,
@@ -64,7 +57,6 @@ export default async function QuestionPage({
   const noted = firstParam(query.noted) === "1";
   const daily = lotOfTheDay(board)?.slug === question.slug;
   if (existing && versus) redirect(`/q/${slug}/card/${existing.id}?vs=${encodeURIComponent(versus.id)}`);
-  const currencyName = getCurrency(currency).name;
 
   return (
     <article className="question-page">
@@ -81,7 +73,10 @@ export default async function QuestionPage({
         <span className="mono">{summary.count} prices named.</span> {typeHint(question.type)}. The middle stays hidden
         until you answer.
       </p>
-      <p className="method-note">{methodLine()}</p>
+      <details className="method-fold">
+        <summary>{methodSummary()}</summary>
+        <p className="method-note">{methodLine()}</p>
+      </details>
       {versus && !existing ? <ChallengeBanner them={versus} type={question.type} /> : null}
       {existing ? (
         <aside className="already">
@@ -95,12 +90,9 @@ export default async function QuestionPage({
           slug={question.slug}
           currency={currency}
           symbol={currencySymbol(currency)}
-          currencyName={currencyName}
           picks={quickPicks(currency, rates)}
           minLabel={formatMoney(minimumAmount(currency, rates), currency)}
-          maxLabel={formatMoney(maximumAmount(currency, rates), currency)}
           versus={versus?.id}
-          daily={daily}
         />
       )}
       {noted ? <p className="challenge-note">The desk has it. The lot stays up.</p> : null}

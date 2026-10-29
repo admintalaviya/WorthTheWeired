@@ -17,7 +17,7 @@ Anyone, worldwide. Guests can name prices with **no login wall**. Accounts are o
 ## How to use it
 
 1. Open the site → **Explore the absurd** (or Lot of the day on the home page).
-2. Pick a lot → optionally **guess** the Internet’s Price → **name your price** in your currency.
+2. Pick a lot → **name your price** (or say what it’s worth) in your currency.
 3. Read your tag: your number vs The Internet’s Price, the house seats, spread, methodology.
 4. **Share** (copy, story card, challenge a friend). They name theirs → duel.
 5. Optional: **Sign in** (magic link) → set a **handle** → “Named by @you” on tags → **Follow** others → **Digest**.
@@ -34,7 +34,8 @@ Anyone, worldwide. Guests can name prices with **no login wall**. Accounts are o
 | Results | Internet’s Price (median), average, range, count, weirdness line, house seats |
 | Currency | Country/language hint, switcher, Frankfurter ECB rates (+ fallback table) |
 | Share | Challenge / duel, copy, OG images, portrait story card |
-| Discovery | Explore filters, search, Hot sort, Lot of the day, guess-then-reveal |
+| Discovery | Explore pile/order filters, Find a lot on Explore, Hot sort, Lot of the day |
+| Chrome | Compact header (Explore / Propose / desk), currency auto-applies, interior tagline |
 | Crowd | Propose a lot, private desk `/review`, approve/reject with opening middle |
 | Trust | Methodology line, report a lot/tag, desk “seen” |
 | Accounts | Magic link, optional handle, `/u/[handle]`, Named by |

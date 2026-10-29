@@ -28,7 +28,7 @@ import { burstFlags, identicalFlags } from "../lib/watch.ts";
 import type { Answer } from "../lib/types.ts";
 import { isReportReason } from "../lib/reports.ts";
 import { median, placement } from "../lib/stats.ts";
-import { comparisonLine, guessLine, methodLine, pairLine } from "../lib/voice.ts";
+import { comparisonLine, methodLine, pairLine, priceHelpLine } from "../lib/voice.ts";
 
 test("median ignores a single wild edge", () => {
   assert.equal(median([100, 250, 500, 1000, 1_000_000]), 500);
@@ -59,6 +59,13 @@ test("the methodology says who the middle belongs to", () => {
   assert.match(line, /not a price for the whole world/);
 });
 
+test("price help names a floor without printing the ceiling", () => {
+  const line = priceHelpLine("₹96");
+  assert.match(line, /From about ₹96/);
+  assert.match(line, /opinion/);
+  assert.doesNotMatch(line, /9,51|100,000,000|to ₹/);
+});
+
 test("the lot of the day is stable for a UTC day", () => {
   const day = new Date("2026-10-28T12:00:00.000Z");
   const first = lotOfTheDay(questions, day);
@@ -87,12 +94,6 @@ test("hot lots put recent visitor tags ahead of quiet ones", () => {
     },
   ]);
   assert.equal(rows[0]?.question.slug, questions[1]!.slug);
-});
-
-test("a guess near the middle counts as nearly naming the Internet", () => {
-  assert.match(guessLine(100, 100), /nearly named/);
-  assert.match(guessLine(50, 100), /under/);
-  assert.match(guessLine(200, 100), /over/);
 });
 
 test("the house puts the lowest price in front and the highest in back", () => {

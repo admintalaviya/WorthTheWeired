@@ -14,7 +14,6 @@ import { currentUser } from "@/lib/auth";
 import { deskSessions, ownsSession } from "@/lib/continuity";
 import { answeredSlugs, challengeTarget, findVisitorAnswer, findVisitorById, summarize } from "@/lib/community";
 import { formatMoney, fromUsd } from "@/lib/currency";
-import { readGuess } from "@/lib/guess";
 import { nextLot } from "@/lib/next-lot";
 import { boardQuestions, findQuestion } from "@/lib/catalog";
 import { typeLabel } from "@/lib/questions";
@@ -23,7 +22,7 @@ import { currentCurrency } from "@/lib/session";
 import { placement } from "@/lib/stats";
 import { lotCardMetadata } from "@/lib/seo";
 import { summarizeStamps } from "@/lib/store";
-import { comparisonLine, guessLine, lotLine, methodLine, pairLine, spreadInsight } from "@/lib/voice";
+import { comparisonLine, lotLine, methodLine, methodSummary, pairLine, spreadInsight } from "@/lib/voice";
 
 export async function generateMetadata({
   params,
@@ -89,8 +88,6 @@ export default async function CardPage({
       ? `${who} named ${named}. The Internet’s Price is ${internet}. What would it take for you?`
       : `${who} named ${named}, about ${namedInViewer} in ${currency}. The Internet’s Price is ${internet}. What would it take for you?`;
 
-  const locked = yours ? await readGuess(question.slug) : undefined;
-  const guessLabel = locked ? formatMoney(locked.amount, locked.currency) : null;
   const cardPath = showPair && them
     ? `/q/${question.slug}/card/${answer.id}?vs=${encodeURIComponent(them.id)}`
     : `/q/${question.slug}/card/${answer.id}`;
@@ -140,11 +137,6 @@ export default async function CardPage({
             {named} is about {namedInViewer} in {currency}. That is the currency on the middle answer.
           </p>
         )}
-        {guessLabel && locked ? (
-          <p className="guess-note">
-            You guessed {guessLabel}. {guessLine(locked.amountUsd, summary.medianUsd)}
-          </p>
-        ) : null}
         {showPair && mine && them ? <DuelCard type={question.type} mine={mine} them={them} /> : null}
         <div className="verdict-row">
           <p className="verdict">{comparisonLine(question.type, place)}</p>
@@ -177,7 +169,10 @@ export default async function CardPage({
         <p className="rate-note">
           Comparison rates from {rates.label}. They line the answers up. Nothing on this tag is for sale.
         </p>
-        <p className="method-note">{methodLine()}</p>
+        <details className="method-fold">
+          <summary>{methodSummary()}</summary>
+          <p className="method-note">{methodLine()}</p>
+        </details>
         {yours ? <NoteForm slug={question.slug} answerId={answer.id} note={answer.note} /> : null}
       </TagShell>
         </div>
@@ -199,7 +194,7 @@ export default async function CardPage({
       {mine ? null : (
         <p className="challenge-row">
           <Link className="paddle" href={`/q/${question.slug}?vs=${answer.id}`}>
-            {question.type === "name" ? "Name yours" : "Name what it’s worth"}
+            {question.type === "name" ? "Name your price" : "Say what it’s worth"}
           </Link>
         </p>
       )}

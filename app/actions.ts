@@ -20,7 +20,6 @@ import {
 } from "@/lib/currency";
 import { deskSecret, keysMatch } from "@/lib/desk";
 import { formatHandle } from "@/lib/handle";
-import { lockGuess } from "@/lib/guess";
 import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, uniqueSlug, unusedLot } from "@/lib/lots";
 import { sendLotPrinted, sendMagicLink } from "@/lib/mail";
 import { comparisonRates } from "@/lib/rates";
@@ -89,14 +88,6 @@ export async function submitPrice(_previous: SubmitState, formData: FormData): P
 
   const again = await findVisitorAnswer(sessions, slug, userId);
   if (again) redirect(withVersus(again.id));
-
-  const guessAmount = parseAmount(String(formData.get("guess") ?? ""), currency);
-  if (guessAmount !== null) {
-    const guessUsd = toUsd(guessAmount, currency, rates);
-    if (guessUsd >= MIN_USD && guessUsd <= MAX_USD) {
-      await lockGuess({ slug, amount: guessAmount, currency, amountUsd: guessUsd });
-    }
-  }
 
   const noted = formatNote(String(formData.get("note") ?? ""));
   if (!noted.ok) return { error: noted.error };
@@ -271,6 +262,19 @@ export async function reviewLot(_previous: ReviewState, formData: FormData): Pro
     redirect("/review?left=1");
   }
 
+  const typeRaw = String(formData.get("type") ?? "");
+  const type = typeRaw === "name" || typeRaw === "worth" ? typeRaw : null;
+  if (!type) return { error: "Pick which pile this lot belongs on." };
+
+  const title = String(formData.get("title") ?? "").trim().replace(/\s+/g, " ");
+  const deck = String(formData.get("deck") ?? "").trim().replace(/\s+/g, " ");
+  if (title.length < 12 || title.length > 160) {
+    return { error: "The question needs between 12 and 160 characters." };
+  }
+  if (deck.length < 8 || deck.length > 200) {
+    return { error: "The catch needs between 8 and 200 characters." };
+  }
+
   const middle = parseAmount(String(formData.get("middle") ?? ""), "USD");
   const opening = middle === null ? null : openingFromMiddle(middle);
   if (!opening) return { error: "The opening middle is a plain USD number, from 1 to 100,000,000." };
@@ -285,7 +289,7 @@ export async function reviewLot(_previous: ReviewState, formData: FormData): Pro
     ...board.map((question) => question.slug),
     ...heldLots.flatMap((proposal) => (proposal.slug ? [proposal.slug] : [])),
   ]);
-  let slug = uniqueSlug(slugFromTitle(held.title), usedSlugs);
+  let slug = uniqueSlug(slugFromTitle(title), usedSlugs);
   let lot = unusedLot(usedLots, held.id);
   if (!lot) return { error: "Ninety-nine lots fill the drawer." };
 
@@ -293,20 +297,20 @@ export async function reviewLot(_previous: ReviewState, formData: FormData): Pro
     const result = await approveProposal(id, {
       slug,
       lot,
-      type: held.type,
-      title: held.title,
-      deck: held.deck,
+      type,
+      title,
+      deck,
       ...opening,
     });
     if (result === "ok") {
-      const mail = await notifyProposer(held.sessionId, { title: held.title, lot, slug });
+      const mail = await notifyProposer(held.sessionId, { title, lot, slug });
       const params = new URLSearchParams({ printed: lot, mail });
       redirect(`/review?${params.toString()}`);
     }
     if (result === "missing") return { error: "That lot already left the desk." };
     usedSlugs.add(slug);
     usedLots.add(lot);
-    slug = uniqueSlug(slugFromTitle(held.title), usedSlugs);
+    slug = uniqueSlug(slugFromTitle(title), usedSlugs);
     const next = unusedLot(usedLots, `${held.id}-${attempt}`);
     if (!next) return { error: "Ninety-nine lots fill the drawer." };
     lot = next;

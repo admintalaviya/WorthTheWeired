@@ -307,6 +307,9 @@ export async function approveProposal(
     if (!proposal) return "missing";
     if (current.some((item) => item.id !== id && (item.slug === question.slug || item.lot === question.lot))) return "taken";
     proposal.status = "approved";
+    proposal.type = question.type;
+    proposal.title = question.title;
+    proposal.deck = question.deck;
     proposal.slug = question.slug;
     proposal.lot = question.lot;
     proposal.medianUsd = question.medianUsd;
@@ -320,6 +323,9 @@ export async function approveProposal(
   try {
     const rows = await sql`UPDATE suggestions SET
       status = 'approved',
+      type = ${question.type},
+      title = ${question.title},
+      deck = ${question.deck},
       slug = ${question.slug},
       lot = ${question.lot},
       median_usd = ${question.medianUsd},
