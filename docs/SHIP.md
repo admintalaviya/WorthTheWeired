@@ -22,9 +22,10 @@ Copy `.env.example` into the host’s env (Vercel Project → Settings → Envir
 
 ## 3. Resend (optional but needed for real sign-in mail)
 
-1. Create a Resend account / API key → `RESEND_API_KEY`.
-2. Until a domain is verified, use `MAIL_FROM=WorthTheWeird <onboarding@resend.dev>` and send only to your own inbox.
-3. After domain verify, set `MAIL_FROM` to your address.
+1. Create a Resend account / API key → `RESEND_API_KEY` (Vercel / `.env.local` only — never commit the key).
+2. Until a domain is verified, Resend only delivers to the email on that Resend account. Other addresses fail; `/account` still shows the sign-in link. Keep `MAIL_FROM` on `onboarding@resend.dev` or omit it.
+3. After you verify a domain in Resend, set `MAIL_FROM` to an address on that domain so any visitor can receive magic links.
+4. Failed sends never show Resend’s raw error (or account email) in the UI.
 
 ## 4. Vercel
 

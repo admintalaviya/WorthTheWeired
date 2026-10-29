@@ -1,6 +1,8 @@
+import { mailFailureReason } from "./mail-reason";
 import { siteOrigin, siteUrl } from "./site";
 
 export type MailResult = { sent: true } | { sent: false; reason: string; link?: string };
+export { mailFailureReason } from "./mail-reason";
 
 export function magicLinkUrl(token: string): string {
   return `${siteOrigin()}/account/verify?token=${encodeURIComponent(token)}`;
@@ -28,7 +30,8 @@ async function sendEmail(to: string, subject: string, text: string): Promise<Mai
 
   if (!response.ok) {
     const detail = await response.text();
-    return { sent: false, reason: `Mail did not leave. ${detail.slice(0, 120)}` };
+    console.error("Resend send failed", response.status, detail.slice(0, 400));
+    return { sent: false, reason: mailFailureReason(detail) };
   }
   return { sent: true };
 }

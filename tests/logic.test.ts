@@ -28,6 +28,7 @@ import { burstFlags, identicalFlags } from "../lib/watch.ts";
 import type { Answer } from "../lib/types.ts";
 import { isReportReason } from "../lib/reports.ts";
 import { median, placement } from "../lib/stats.ts";
+import { mailFailureReason } from "../lib/mail-reason.ts";
 import { comparisonLine, methodLine, pairLine, priceHelpLine } from "../lib/voice.ts";
 
 test("median ignores a single wild edge", () => {
@@ -64,6 +65,18 @@ test("price help names a floor without printing the ceiling", () => {
   assert.match(line, /From about ₹96/);
   assert.match(line, /opinion/);
   assert.doesNotMatch(line, /9,51|100,000,000|to ₹/);
+});
+
+test("mail failures never echo Resend payloads or account emails", () => {
+  const leaked = mailFailureReason(
+    '{"message":"You can only send testing emails to your own email address (admin@example.com). To send emails to oth',
+  );
+  assert.match(leaked, /Mail did not leave/);
+  assert.match(leaked, /Resend account inbox|link on this page/);
+  assert.doesNotMatch(leaked, /admin@example\.com|testing emails|\{"message"/);
+  const generic = mailFailureReason("rate_limit_exceeded");
+  assert.match(generic, /Mail did not leave/);
+  assert.doesNotMatch(generic, /rate_limit/);
 });
 
 test("the lot of the day is stable for a UTC day", () => {
