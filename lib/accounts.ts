@@ -53,6 +53,22 @@ export async function findUserByHandle(handle: string): Promise<User | undefined
   return readAccounts().users.find((user) => user.handle === normalized);
 }
 
+/** Handles that have a public profile page — for sitemap / discovery. */
+export async function listPublicHandles(): Promise<string[]> {
+  if (databaseConfigured()) {
+    const sql = await database();
+    if (!sql) return [];
+    const rows = await sql`SELECT handle FROM users WHERE handle IS NOT NULL ORDER BY handle ASC`;
+    return rows.flatMap((row) => {
+      const handle = typeof row.handle === "string" ? row.handle.trim().toLowerCase() : "";
+      return handle ? [handle] : [];
+    });
+  }
+  return readAccounts()
+    .users.flatMap((user) => (user.handle ? [user.handle] : []))
+    .sort();
+}
+
 export async function findUserBySession(sessionId: string): Promise<User | undefined> {
   if (!sessionId || sessionId === "anonymous") return undefined;
   if (databaseConfigured()) {

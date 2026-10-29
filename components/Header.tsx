@@ -26,6 +26,9 @@ export function Header({
         <Link href="/propose" className="nav-paddle is-outline">
           Propose a lot
         </Link>
+        <Link href="/help" className="nav-paddle is-outline">
+          Help
+        </Link>
         <DeskNav accountLabel={accountLabel ?? "Account"} showDigest={Boolean(showDigest)} />
         <CurrencySelect current={currency} codes={codes} />
       </div>

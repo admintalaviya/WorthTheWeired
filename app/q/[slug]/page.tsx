@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ChallengeBanner } from "@/components/ChallengeBanner";
+import { JsonLd } from "@/components/JsonLd";
 import { LotMark } from "@/components/LotMark";
 import { PriceForm } from "@/components/PriceForm";
 import { ReportForm } from "@/components/ReportForm";
@@ -14,7 +15,7 @@ import { lotOfTheDay } from "@/lib/daily";
 import { typeHint, typeLabel } from "@/lib/questions";
 import { comparisonRates } from "@/lib/rates";
 import { currentCurrency } from "@/lib/session";
-import { lotMetadata } from "@/lib/seo";
+import { lotJsonLd, lotMetadata } from "@/lib/seo";
 import { methodLine, methodSummary } from "@/lib/voice";
 
 export async function generateMetadata({
@@ -60,6 +61,7 @@ export default async function QuestionPage({
 
   return (
     <article className="question-page">
+      <JsonLd data={lotJsonLd(question)} />
       <div className="lot-head">
         <p className="eyebrow">
           Lot {question.lot} · {typeLabel(question.type)}

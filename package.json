@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test tests/logic.test.ts"
+    "test": "node --experimental-strip-types --test tests/logic.test.ts",
+    "brand:render": "node scripts/render-brand.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.0",
@@ -15,6 +16,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",

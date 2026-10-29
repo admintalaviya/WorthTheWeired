@@ -7,25 +7,21 @@ import {
   rowToAnswer,
   rowToProposal,
   rowToReport,
-  rowToStamp,
 } from "./db";
 import {
   readProposals,
   readReports,
-  readStamps,
   readVisitorAnswers,
   writeProposals,
   writeReports,
-  writeStamps,
   writeVisitorAnswer,
   writeVisitorAnswers,
 } from "./persistence";
-import type { Answer, Proposal, Question, Report, StampKind, TagStamp } from "./types";
+import type { Answer, Proposal, Question, Report } from "./types";
 
 const TAGS_PER_HOUR = 30;
 const PROPOSALS_PER_HOUR = 6;
 const REPORTS_PER_HOUR = 6;
-const STAMPS_PER_HOUR = 60;
 
 async function touch() {
   const { connection } = await import("next/server");
@@ -105,118 +101,6 @@ export async function setAnswerNote(answerId: string, note: string | null): Prom
   }
   const rows = await sql`UPDATE answers SET note = ${note} WHERE id = ${answerId} RETURNING id`;
   return rows.length ? "ok" : "missing";
-}
-
-export const tagStamps = cache(async (): Promise<TagStamp[]> => {
-  await touch();
-  const sql = await database();
-  if (!sql) return readStamps();
-  const rows = await sql`SELECT id, answer_id, session_id, user_id, stamp, created_at FROM tag_stamps`;
-  return rows.flatMap((row) => {
-    const stamp = rowToStamp(row);
-    return stamp ? [stamp] : [];
-  });
-});
-
-export async function stampsForAnswer(answerId: string): Promise<TagStamp[]> {
-  return (await tagStamps()).filter((stamp) => stamp.answerId === answerId);
-}
-
-export async function saveTagStamp(stamp: TagStamp): Promise<"saved" | "exists" | "updated"> {
-  await touch();
-  const sql = await database();
-  if (!sql) {
-    const current = readStamps();
-    const index = current.findIndex((item) => {
-      if (item.answerId !== stamp.answerId) return false;
-      if (stamp.userId && item.userId === stamp.userId) return true;
-      return item.sessionId === stamp.sessionId;
-    });
-    if (index >= 0) {
-      if (current[index].stamp === stamp.stamp) return "exists";
-      current[index] = { ...current[index], stamp: stamp.stamp, createdAt: stamp.createdAt };
-      writeStamps(current);
-      return "updated";
-    }
-    current.push(stamp);
-    writeStamps(current);
-    return "saved";
-  }
-  try {
-    await sql`INSERT INTO tag_stamps (id, answer_id, session_id, user_id, stamp, created_at)
-      VALUES (${stamp.id}, ${stamp.answerId}, ${stamp.sessionId}, ${stamp.userId}, ${stamp.stamp}, ${stamp.createdAt})`;
-    return "saved";
-  } catch (error) {
-    if (!isUniqueViolation(error)) throw error;
-    if (stamp.userId) {
-      await sql`UPDATE tag_stamps SET stamp = ${stamp.stamp}, created_at = ${stamp.createdAt}, session_id = ${stamp.sessionId}
-        WHERE answer_id = ${stamp.answerId} AND user_id = ${stamp.userId}`;
-    } else {
-      await sql`UPDATE tag_stamps SET stamp = ${stamp.stamp}, created_at = ${stamp.createdAt}
-        WHERE answer_id = ${stamp.answerId} AND session_id = ${stamp.sessionId}`;
-    }
-    return "updated";
-  }
-}
-
-export async function clearTagStamp(answerId: string, sessionIds: string[], userId?: string | null): Promise<boolean> {
-  await touch();
-  const set = new Set(sessionIds);
-  const sql = await database();
-  if (!sql) {
-    const current = readStamps();
-    const next = current.filter((item) => {
-      if (item.answerId !== answerId) return true;
-      if (userId && item.userId === userId) return false;
-      return !set.has(item.sessionId);
-    });
-    if (next.length === current.length) return false;
-    writeStamps(next);
-    return true;
-  }
-  if (userId) {
-    const rows = await sql`DELETE FROM tag_stamps WHERE answer_id = ${answerId} AND user_id = ${userId} RETURNING id`;
-    if (rows.length) return true;
-  }
-  const rows = await sql`DELETE FROM tag_stamps WHERE answer_id = ${answerId} AND session_id = ANY(${sessionIds}) RETURNING id`;
-  return rows.length > 0;
-}
-
-export async function allowAnotherStamp(sessionIds: string | string[]): Promise<boolean> {
-  const set = new Set(Array.isArray(sessionIds) ? sessionIds : [sessionIds]);
-  const cutoff = Date.now() - 60 * 60 * 1000;
-  const recent = (await tagStamps()).filter((stamp) => {
-    if (!set.has(stamp.sessionId)) return false;
-    return Date.parse(stamp.createdAt) >= cutoff;
-  });
-  return recent.length < STAMPS_PER_HOUR;
-}
-
-export type StampSummary = {
-  counts: Record<StampKind, number>;
-  yours: StampKind | null;
-  total: number;
-};
-
-export async function summarizeStamps(
-  answerId: string,
-  sessionIds: string[],
-  userId?: string | null,
-): Promise<StampSummary> {
-  const stamps = await stampsForAnswer(answerId);
-  const counts: Record<StampKind, number> = { wild: 0, same: 0, light: 0, heavy: 0 };
-  let yours: StampKind | null = null;
-  for (const stamp of stamps) {
-    counts[stamp.stamp] += 1;
-    if ((userId && stamp.userId === userId) || sessionIds.includes(stamp.sessionId)) {
-      yours = stamp.stamp;
-    }
-  }
-  return {
-    counts,
-    yours,
-    total: stamps.length,
-  };
 }
 
 /** Attach an account to guest tags from this browser when they sign in, skipping lots they already tagged. */

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="WorthTheWeird mark">
+  <rect width="128" height="128" fill="#e4dccb"/>
+  <path
+    d="M18 22h68L110 46v66H18V22Z"
+    fill="#5b21b6"
+    opacity="0.22"
+    transform="translate(4 3)"
+  />
+  <path
+    d="M16 20h68L108 44v68H16V20Z"
+    fill="#f7f1e6"
+    stroke="#1a1511"
+    stroke-width="3.2"
+    stroke-linejoin="miter"
+  />
+  <circle cx="36" cy="40" r="9" fill="#e4dccb" stroke="#1a1511" stroke-width="3"/>
+  <path
+    d="M42 64v40"
+    stroke="#1a1511"
+    stroke-width="2"
+    stroke-dasharray="4 5"
+    opacity="0.55"
+  />
+  <path d="M52 72h42" stroke="#5b21b6" stroke-width="5" stroke-linecap="square"/>
+  <path d="M52 86h30" stroke="#5b21b6" stroke-width="5" stroke-linecap="square"/>
+</svg>

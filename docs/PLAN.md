@@ -85,8 +85,8 @@ Extreme sincere answers stay. The work is against stuffing, not against weirdnes
 - Continuity: a signed-in person’s tags and proposals follow every linked browser. Naming again opens the existing tag. Propose receipts stay visible across those sessions. When the desk prints a lot, the proposer gets an email if they signed in on that session and mail is set.
 - Honesty: signed-in tags store `user_id` with a unique lot constraint. Signing in claims guest tags from that browser. The desk shows burst and identical-stamp watches (flags only; tags stay up).
 - Follow + digest: follow a handle from `/u/[handle]`; `/digest` lists recent tags from people you follow. No comments, points, or coins.
-- Tag stamps + reason: optional one-line note on a named price; stamps Wild / Same / Too light / Too heavy (one per person, toggle to clear). Not a comment feed.
-- Search + ship: lot metadata/OG/canonicals, `/sitemap.xml`, `/robots.txt`, `metadataBase`, and `docs/SHIP.md` for Neon + Resend + Vercel.
+- Tag reason: optional one-line note on a named price. Not a comment feed. No reaction stamps.
+- Search + ship: lot metadata/OG/canonicals, WebSite + lot JSON-LD, `/sitemap.xml` (lots + public handles; no account), `/robots.txt` (account/digest/review closed), result cards `noindex` with lot canonical, social share hashtags, `metadataBase`, and `docs/SHIP.md` (Neon + Resend + Vercel + Search Console).
 
 ## Phase 5 — after people actually use it
 

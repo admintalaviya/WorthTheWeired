@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none" role="img" aria-label="WorthTheWeird icon">
+  <rect width="512" height="512" fill="#e4dccb"/>
+  <!-- faint ledger rules -->
+  <g stroke="#1a1511" stroke-opacity="0.06" stroke-width="2">
+    <path d="M0 64h512M0 128h512M0 192h512M0 256h512M0 320h512M0 384h512M0 448h512"/>
+  </g>
+  <path d="M72 88h248L416 184v264H72V88Z" fill="#5b21b6" opacity="0.2" transform="translate(10 8)"/>
+  <path d="M64 80h248L408 176v272H64V80Z" fill="#f7f1e6" stroke="#1a1511" stroke-width="14" stroke-linejoin="miter"/>
+  <circle cx="148" cy="168" r="36" fill="#e4dccb" stroke="#1a1511" stroke-width="12"/>
+  <path d="M168 248v160" stroke="#1a1511" stroke-width="6" stroke-dasharray="14 16" opacity="0.5"/>
+  <path d="M196 280h168" stroke="#5b21b6" stroke-width="22" stroke-linecap="square"/>
+  <path d="M196 336h120" stroke="#5b21b6" stroke-width="22" stroke-linecap="square"/>
+</svg>

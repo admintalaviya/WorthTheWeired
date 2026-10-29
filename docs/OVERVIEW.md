@@ -16,12 +16,12 @@ Anyone, worldwide. Guests can name prices with **no login wall**. Accounts are o
 
 ## How to use it
 
-1. Open the site → **Explore the absurd** (or Lot of the day on the home page).
+1. Open the site → **Explore the absurd** (or Lot of the day on the home page). Read **Help** if you want the walkthrough.
 2. Pick a lot → **name your price** (or say what it’s worth) in your currency.
 3. Read your tag: your number vs The Internet’s Price, the house seats, spread, methodology.
 4. **Share** (copy, story card, challenge a friend). They name theirs → duel.
 5. Optional: **Sign in** (magic link) → set a **handle** → “Named by @you” on tags → **Follow** others → **Digest**.
-6. Optional: stamp a tag (Wild / Same / Too light / Too heavy) or add a one-line **why**.
+6. Optional: add a one-line **why** on your tag.
 7. Optional: **Propose a lot** (held until the desk approves at `/review`).
 
 ## Feature status
@@ -33,17 +33,19 @@ Anyone, worldwide. Guests can name prices with **no login wall**. Accounts are o
 | Core loop | Catalog lots (Name your price / What’s it worth), price form, range checks, rate limit |
 | Results | Internet’s Price (median), average, range, count, weirdness line, house seats |
 | Currency | Country/language hint, switcher, Frankfurter ECB rates (+ fallback table) |
-| Share | Challenge / duel, copy, OG images, portrait story card |
+| Share | Result encore (next lot + challenge paddles), same-pile strip, duel, copy, OG, story card |
 | Discovery | Explore pile/order filters, Find a lot on Explore, Hot sort, Lot of the day |
-| Chrome | Compact header (Explore / Propose / desk), currency auto-applies, interior tagline |
+| Chrome | Compact header (Explore / Propose / Help / desk), currency auto-applies, interior tagline |
+| Help | `/help` — what this is, how a tag prints, two piles, hypothetical rule |
+| Home board | Poster + two piles + More on the board (six lots) |
 | Crowd | Propose a lot, private desk `/review`, approve/reject with opening middle |
 | Trust | Methodology line, report a lot/tag, desk “seen” |
 | Accounts | Magic link, optional handle, `/u/[handle]`, Named by |
 | Continuity | Linked sessions; tags/proposals follow you across browsers |
 | Honesty | One tag per signed-in person per lot; desk burst / identical-stamp watch |
 | Social | Follow + Digest (no comments) |
-| Tag interaction | Optional reason line; stamps (not points/coins) |
-| Search / ship | Lot SEO metadata, sitemap, robots, ship checklist |
+| Tag interaction | Optional reason line (not comments, points, or reaction stamps) |
+| Search / ship | Lot SEO metadata + JSON-LD, sitemap (lots + profiles), robots, card/account noindex, share hashtags, ship + Search Console checklist |
 
 ### Remaining / deferred
 
@@ -65,6 +67,7 @@ Anyone, worldwide. Guests can name prices with **no login wall**. Accounts are o
 |-------|--------|
 | App | Next.js 16 (App Router), React 19, TypeScript |
 | UI | Tailwind CSS v4 + custom “auction catalog / luggage tag” design |
+| Brand pack | `brand/` (mark, icons, wordmark lockup, banner); `npm run brand:render` |
 | Host | Vercel (Hobby) |
 | Data | Neon Postgres when `DATABASE_URL` is set; else local `data/*.json` |
 | DB client | `@neondatabase/serverless` |
@@ -83,4 +86,4 @@ Anyone, worldwide. Guests can name prices with **no login wall**. Accounts are o
 
 ## Quick production smoke test
 
-Home → Explore → name a price → share/challenge → account/handle → follow/digest → stamp/reason → propose → `/review` with `REVIEW_SECRET` → check `/sitemap.xml`.
+Home → Explore → name a price → share/challenge → account/handle → follow/digest → optional reason → propose → `/review` with `REVIEW_SECRET` → check `/sitemap.xml`.

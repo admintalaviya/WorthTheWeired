@@ -1,6 +1,5 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { isStampKind } from "./stamps";
 import type {
   Answer,
   Follow,
@@ -10,7 +9,6 @@ import type {
   Report,
   ReportStatus,
   SessionLink,
-  TagStamp,
   User,
 } from "./types";
 
@@ -306,51 +304,6 @@ export function writeAccounts(file: AccountsFile) {
   const temporary = `${accountsPath}.tmp`;
   writeFileSync(temporary, JSON.stringify(file, null, 2));
   renameSync(temporary, accountsPath);
-}
-
-const stampPath = path.join(process.cwd(), "data", "stamps.json");
-
-function asStamp(value: unknown): TagStamp | undefined {
-  if (!value || typeof value !== "object") return undefined;
-  const record = value as Partial<TagStamp>;
-  if (
-    typeof record.id !== "string" ||
-    typeof record.answerId !== "string" ||
-    typeof record.sessionId !== "string" ||
-    typeof record.stamp !== "string" ||
-    !isStampKind(record.stamp) ||
-    typeof record.createdAt !== "string"
-  ) {
-    return undefined;
-  }
-  return {
-    id: record.id,
-    answerId: record.answerId,
-    sessionId: record.sessionId,
-    userId: record.userId ? String(record.userId) : null,
-    stamp: record.stamp,
-    createdAt: record.createdAt,
-  };
-}
-
-export function readStamps(): TagStamp[] {
-  try {
-    const parsed: unknown = JSON.parse(readFileSync(stampPath, "utf8"));
-    if (!Array.isArray(parsed)) return [];
-    return parsed.flatMap((item) => {
-      const stamp = asStamp(item);
-      return stamp ? [stamp] : [];
-    });
-  } catch {
-    return [];
-  }
-}
-
-export function writeStamps(stamps: TagStamp[]) {
-  mkdirSync(path.dirname(stampPath), { recursive: true });
-  const temporary = `${stampPath}.tmp`;
-  writeFileSync(temporary, JSON.stringify(stamps, null, 2));
-  renameSync(temporary, stampPath);
 }
 
 const hits = new Map<string, number[]>();

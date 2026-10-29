@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
 import { Misprint } from "@/components/Misprint";
 import { PriceTag } from "@/components/PriceTag";
 import { boardQuestions } from "@/lib/catalog";
 import { summarize } from "@/lib/community";
 import { lotOfTheDay } from "@/lib/daily";
 import { getQuestion } from "@/lib/questions";
+import { websiteJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: {
@@ -16,20 +18,41 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+const HOME_EXTRA = [
+  "pizza-year",
+  "extra-sleep",
+  "search-history",
+  "laundry-forever",
+  "monday-forever",
+  "fluent-morning",
+] as const;
+
 export default async function HomePage() {
   const board = await boardQuestions();
   const daily = lotOfTheDay(board) ?? getQuestion("smartphone-month");
   const paid = getQuestion("friend-haircut");
   const pay = getQuestion("never-traffic");
   if (!daily || !paid || !pay) return null;
-  const [dailyCount, paidCount, payCount] = await Promise.all([
+
+  const featuredSlugs = new Set([daily.slug, paid.slug, pay.slug]);
+  const extras = HOME_EXTRA.map((slug) => getQuestion(slug))
+    .filter((question): question is NonNullable<typeof question> => Boolean(question))
+    .filter((question) => !featuredSlugs.has(question.slug))
+    .slice(0, 6);
+
+  const fill = board.filter((question) => !featuredSlugs.has(question.slug) && !extras.some((e) => e.slug === question.slug));
+  const more = [...extras, ...fill].slice(0, 6);
+
+  const [dailyCount, paidCount, payCount, ...moreCounts] = await Promise.all([
     summarize(daily.slug),
     summarize(paid.slug),
     summarize(pay.slug),
+    ...more.map((question) => summarize(question.slug)),
   ]);
 
   return (
     <>
+      <JsonLd data={websiteJsonLd()} />
       <section className="hero">
         <div>
           <p className="eyebrow">The Internet’s Auction of Opinions</p>
@@ -42,6 +65,9 @@ export default async function HomePage() {
           <div className="hero-actions">
             <Link className="paddle" href={`/q/${daily.slug}`}>
               Name your price
+            </Link>
+            <Link className="text-link help-inline" href="/help">
+              How it works
             </Link>
           </div>
           <p className="fine">Your number is hypothetical. The Internet’s Price is the middle answer, not a bill.</p>
@@ -65,6 +91,31 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+      {more.length > 0 ? (
+        <section className="home-board" aria-labelledby="more-board">
+          <div className="home-board-head">
+            <h2 id="more-board">More on the board</h2>
+            <Link className="text-link" href="/explore">
+              See the full catalog
+            </Link>
+          </div>
+          <ul className="home-board-grid">
+            {more.map((question, index) => (
+              <li key={question.slug}>
+                <PriceTag question={question} count={moreCounts[index]!.count} />
+              </li>
+            ))}
+          </ul>
+          <p className="home-board-foot">
+            <Link className="nav-paddle is-outline" href="/propose">
+              Propose a lot
+            </Link>
+            <Link className="text-link" href="/help">
+              New here? Read Help
+            </Link>
+          </p>
+        </section>
+      ) : null}
     </>
   );
 }

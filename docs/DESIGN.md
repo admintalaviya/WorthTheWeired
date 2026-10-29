@@ -4,6 +4,20 @@ WorthTheWeird should look like a specific printed object: an auction catalog of 
 
 If a layout could belong to any startup template, it is wrong.
 
+## Brand assets
+
+All reusable brand files live in **`brand/`** (see `brand/README.md`).
+
+| Asset | Path |
+|-------|------|
+| Primary mark (tag) | `brand/mark.svg` |
+| Favicon source | `brand/icon.svg` → also `app/icon.svg` |
+| Large icon | `brand/icon-512.svg` |
+| Wordmark + mark | `brand/wordmark-lockup.svg` |
+| Banner / cover | `brand/banner.svg` + `brand/banner.png` |
+
+The mark is a **misprinted luggage tag**: cut corner, punch hole, violet offset ink on paper. Never a monogram circle, gavel, or money bag. Regenerate rasters with `npm run brand:render`.
+
 ## The object
 
 Question cards are luggage tags. A corner is cut. A hole is punched. A dashed line marks where the stub would tear. The result is the same object after the price has been stamped on it.
@@ -39,13 +53,13 @@ Ink on paper and violet on tag both clear body-text contrast. Yellow is a sticke
 
 ## Layout
 
-The homepage is a poster. "How much / would it / take?" is set as three lines, with one action: Name your price. The header keeps Explore the absurd and Propose a lot as cut-corner paddles. Signed-out visitors get Sign in; signed-in visitors get one desk paddle that opens Digest and Account (or @handle). Currency sits with those tools. The header tagline appears on interior pages only, not on the poster home. Find a lot lives on Explore, not in the global chrome. A featured tag sits beside the poster. Below, two real questions explain the two types. There is no feature row, no icon steps, and no logo farm. When a tag has a handle, “Named by @handle” sits under the named price in mono, linking to `/u/[handle]`. Profiles offer Follow; Digest is a list of followed tags, not a comment feed. On a result tag, an optional italic one-liner sits under the named price. Stamp chips (Wild / Same / Too light / Too heavy) sit under the tag shell as cut-corner inventory buttons, not hearts or emoji.
+The homepage is a poster. "How much / would it / take?" is set as three lines, with Name your price and a quiet How it works link to `/help`. The header keeps Explore the absurd, Propose a lot, and Help as cut-corner paddles. Signed-out visitors get Sign in; signed-in visitors get one desk paddle that opens Digest and Account (or @handle). Currency sits with those tools. The header tagline appears on interior pages only, not on the poster home. Find a lot lives on Explore, not in the global chrome. A featured tag sits beside the poster. Below, two real questions explain the two types, then More on the board (six more tags) with links to Explore, Propose, and Help. There is no feature row, no icon steps, and no logo farm. Help (`/help`) is a wide two-column sheet: copy, CTAs, and three stamped “how a tag prints” steps on the left; live demo lot + sample stamped result on the right; then two piles and a lower split for hypothetical + desk tools. When a tag has a handle, “Named by @handle” sits under the named price in mono, linking to `/u/[handle]`. Profiles offer Follow; Digest is a list of followed tags, not a comment feed. On a result tag, an optional italic one-liner sits under the named price. No reaction stamps on the result.
 
 Explore is a composed 12-column board. Find a lot sits under the intro. Pile filters (All lots / Name your price / What’s it worth) and Order filters (Catalog / Hot) are two labeled rows, not one mush. Tags span 7, 5, 4, 8, 6, 6, then the pattern repeats, so rows finish. Width varies. Type size does not bounce around at random. On a phone the board is one column.
 
 The question page is a narrow column. The question is the largest thing. The input is the second largest: a Fraunces numeral on a thick ink rule, with the currency symbol beside it. Help text names a floor (“From about …”) without printing the catalog ceiling. “How the middle works” folds the methodology. On a phone, Stamp my price sticks to the thumb zone.
 
-The result is one tag, then the share actions outside the tag so they are not trapped in the cut corner.
+The result is one tag, then an encore luggage strip outside the cut corner: addictive line, twin paddles (Stamp another lot + Challenge a friend), next-lot title, same-pile tags, then quieter share tools and fine print folded under Lot fine print.
 
 ## Motion
 

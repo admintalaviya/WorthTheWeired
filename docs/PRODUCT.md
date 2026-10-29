@@ -101,7 +101,7 @@ This version:
 - says, on the question and on the result tag, that anyone can name one price and that the Internet’s Price is the middle of the people who did
 - accepts a report on a lot or a tag and shows it on the private desk
 
-Accounts are optional. A magic link signs someone in without a password. Guests keep naming prices with no wall. An optional handle prints “Named by @handle” on that person’s tags and opens `/u/[handle]`. Signing in links browsers: tags and held proposals follow that person, and a printed lot can email them when mail is configured. A signed-in person gets one tag per lot across browsers. The desk can see burst and identical-stamp watches without deleting weird opinions. You can follow a handle and read a digest of their tags. A tag can carry one optional plain-language line about why the price was named, and others can leave a single stamp (wild, same, too light, too heavy)—not comments, points, or coins. Unusual opinions stay. Stuffing the lot is what gets limited. A report does not delete an answer.
+Accounts are optional. A magic link signs someone in without a password. Guests keep naming prices with no wall. An optional handle prints “Named by @handle” on that person’s tags and opens `/u/[handle]`. Signing in links browsers: tags and held proposals follow that person, and a printed lot can email them when mail is configured. A signed-in person gets one tag per lot across browsers. The desk can see burst and identical-stamp watches without deleting weird opinions. You can follow a handle and read a digest of their tags. A tag can carry one optional plain-language line about why the price was named—not comments, points, coins, or reaction stamps. Unusual opinions stay. Stuffing the lot is what gets limited. A report does not delete an answer.
 
 ## How the business can earn, later
 
@@ -123,10 +123,10 @@ Supporting line: Put a price on the ridiculous. Compare it with the internet.
 Primary action: Name your price.
 Secondary action: Explore the absurd, in the header. Propose a lot sits beside it; Digest and Account fold under The desk when signed in. Find a lot lives on Explore.
 
-Other actions used on the result: Reveal is the moment the tag prints. Challenge a friend. Save story card. Copy this tag.
+After the reveal, an encore block pushes the next move: **Stamp another lot** (primary paddle to the next unanswered lot) and **Challenge a friend** (share paddle). Same-pile tags sit under that. Save story card and Copy this tag stay as secondary tools.
 
 Lot of the day is one question for the whole world that UTC day. Explore can show Hot lots, led by recent visitor tags.
 
 ## What this version is
 
-Phase 4 adds a public methodology line, reports to the private desk, optional accounts, follow/digest, and tag stamps with an optional reason line. Answers, suggestions, reports, accounts, and stamps live in Neon when `DATABASE_URL` is set, and in local files when it is not, so a free host can keep them. Lot pages are tuned for search (titles, descriptions, sitemap). A short platform brief (what it is, how to use, feature status, stack) is in `docs/OVERVIEW.md`. How to deploy is in `docs/SHIP.md`. The visual system is specified in `docs/DESIGN.md`. The build sequence is in `docs/PLAN.md`.
+Phase 4 adds a public methodology line, reports to the private desk, optional accounts, follow/digest, and an optional reason line on a tag. Answers, suggestions, reports, and accounts live in Neon when `DATABASE_URL` is set, and in local files when it is not, so a free host can keep them. Lot pages are tuned for search (titles, descriptions, sitemap). A short platform brief (what it is, how to use, feature status, stack) is in `docs/OVERVIEW.md`. How to deploy is in `docs/SHIP.md`. The visual system is specified in `docs/DESIGN.md`. The build sequence is in `docs/PLAN.md`.

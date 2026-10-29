@@ -25,22 +25,18 @@ import { sendLotPrinted, sendMagicLink } from "@/lib/mail";
 import { comparisonRates } from "@/lib/rates";
 import { isReportReason } from "@/lib/reports";
 import { sessionId } from "@/lib/session";
-import { formatNote, isStampKind } from "@/lib/stamps";
+import { formatNote } from "@/lib/stamps";
 import {
   allowAnotherProposal,
   allowAnotherReport,
-  allowAnotherStamp,
   allowAnotherTag,
   approveProposal,
   clearReport,
-  clearTagStamp,
   proposals,
   rejectProposal,
   saveProposal,
   saveReport,
-  saveTagStamp,
   setAnswerNote,
-  summarizeStamps,
   lookupVisitorAnswer,
   saveVisitorAnswer,
 } from "@/lib/store";
@@ -416,38 +412,4 @@ export async function saveTagNote(_previous: NoteState, formData: FormData): Pro
   const saved = await setAnswerNote(answer.id, formatted.note);
   if (saved === "missing") return { error: "That tag left the board." };
   redirect(`/q/${slug}/card/${answer.id}`);
-}
-
-export async function stampTag(formData: FormData) {
-  const answerId = String(formData.get("answerId") ?? "");
-  const slug = String(formData.get("slug") ?? "");
-  const kind = String(formData.get("stamp") ?? "");
-  const versus = String(formData.get("versus") ?? "");
-  const answer = await findVisitorById(answerId);
-  if (!answer || answer.questionSlug !== slug) redirect(`/explore`);
-  if (!isStampKind(kind)) redirect(`/q/${slug}/card/${answerId}`);
-
-  const [sessions, user, sid] = await Promise.all([deskSessions(), currentUser(), sessionId()]);
-  if (!(await allowAnotherStamp(sessions))) {
-    redirect(`/q/${slug}/card/${answerId}${versus ? `?vs=${encodeURIComponent(versus)}` : ""}`);
-  }
-
-  const summary = await summarizeStamps(answerId, sessions, user?.id);
-  if (summary.yours === kind) {
-    await clearTagStamp(answerId, sessions, user?.id);
-  } else {
-    await saveTagStamp({
-      id: crypto.randomUUID(),
-      answerId,
-      sessionId: sid,
-      userId: user?.id ?? null,
-      stamp: kind,
-      createdAt: new Date().toISOString(),
-    });
-  }
-
-  const params = new URLSearchParams();
-  if (/^[0-9a-f-]{36}$/i.test(versus)) params.set("vs", versus);
-  const query = params.toString();
-  redirect(`/q/${slug}/card/${answerId}${query ? `?${query}` : ""}`);
 }

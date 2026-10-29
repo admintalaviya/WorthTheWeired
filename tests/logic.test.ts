@@ -17,19 +17,20 @@ import { dayKey, lotOfTheDay } from "../lib/daily.ts";
 import { byHeat, heatScore } from "../lib/heat.ts";
 import { HOUSE_MIDDLE_ROW, HOUSE_SEATS, houseLine, seatIndex } from "../lib/house.ts";
 import { duplicateOf, formatLot, openingFromMiddle, slugFromTitle, unusedLot } from "../lib/lots.ts";
-import { nextLot } from "../lib/next-lot.ts";
+import { moreInPile, nextLot } from "../lib/next-lot.ts";
 import { questions } from "../lib/questions.ts";
 import { filterQuestions } from "../lib/search.ts";
 import { formatHandle, normalizeHandle } from "../lib/handle.ts";
 import { ownsSession } from "../lib/sessions.ts";
 import { siteUrl } from "../lib/site.ts";
-import { formatNote, isStampKind } from "../lib/stamps.ts";
+import { formatNote } from "../lib/stamps.ts";
 import { burstFlags, identicalFlags } from "../lib/watch.ts";
 import type { Answer } from "../lib/types.ts";
 import { isReportReason } from "../lib/reports.ts";
 import { median, placement } from "../lib/stats.ts";
 import { mailFailureReason } from "../lib/mail-reason.ts";
-import { comparisonLine, methodLine, pairLine, priceHelpLine } from "../lib/voice.ts";
+import { shareHashtags, withShareHashtags } from "../lib/share-copy.ts";
+import { comparisonLine, encoreLine, methodLine, pairLine, priceHelpLine } from "../lib/voice.ts";
 
 test("median ignores a single wild edge", () => {
   assert.equal(median([100, 250, 500, 1000, 1_000_000]), 500);
@@ -77,6 +78,17 @@ test("mail failures never echo Resend payloads or account emails", () => {
   const generic = mailFailureReason("rate_limit_exceeded");
   assert.match(generic, /Mail did not leave/);
   assert.doesNotMatch(generic, /rate_limit/);
+});
+
+test("share captions carry brand hashtags for social only", () => {
+  const nameLot = questions.find((question) => question.type === "name");
+  const worthLot = questions.find((question) => question.type === "worth");
+  assert.ok(nameLot && worthLot);
+  assert.equal(shareHashtags(nameLot), "#WorthTheWeird #InternetsPrice #NameYourPrice");
+  assert.equal(shareHashtags(worthLot), "#WorthTheWeird #InternetsPrice #WhatsItWorth");
+  const once = withShareHashtags("I named $10.", nameLot);
+  assert.match(once, /#WorthTheWeird/);
+  assert.equal(withShareHashtags(once, nameLot), once);
 });
 
 test("the lot of the day is stable for a UTC day", () => {
@@ -216,6 +228,21 @@ test("the next lot skips answers already named", () => {
   assert.equal(nextLot(questions, all, "pizza-year"), undefined);
 });
 
+test("more in the same pile stays unanswered and typed", () => {
+  const answered = new Set(["pizza-year"]);
+  const pile = moreInPile(questions, answered, "name", "pizza-year", 3);
+  assert.ok(pile.length > 0);
+  assert.ok(pile.every((question) => question.type === "name"));
+  assert.ok(pile.every((question) => question.slug !== "pizza-year"));
+  assert.ok(pile.every((question) => !answered.has(question.slug)));
+});
+
+test("the encore line pushes the next stamp or a duel", () => {
+  assert.match(encoreLine({ lowerPercent: 0, isLowest: true, isHighest: false, tiedLot: false }, true), /lightest|Dare/);
+  assert.match(encoreLine({ lowerPercent: 50, isLowest: false, isHighest: false, tiedLot: false }, true), /middle|Stamp|challenge/i);
+  assert.match(encoreLine({ lowerPercent: 0, isLowest: true, isHighest: true, tiedLot: true }, false), /Name yours/);
+});
+
 test("a paired tag says who would take more", () => {
   assert.equal(pairLine("name", 100, 40), "You’d need more than they would. Harder to convince.");
   assert.equal(pairLine("worth", 10, 10), "You named the same price. The argument is a draw.");
@@ -333,8 +360,6 @@ test("tag notes stay short and link-free", () => {
   assert.equal(formatNote("  traffic is hell  ").ok, true);
   const linked = formatNote("see https://example.com");
   assert.equal(linked.ok, false);
-  assert.equal(isStampKind("wild"), true);
-  assert.equal(isStampKind("upvote"), false);
 });
 
 test("site URLs stay absolute for search and mail", () => {

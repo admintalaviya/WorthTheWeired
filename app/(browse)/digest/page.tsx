@@ -12,6 +12,7 @@ import { visitorAnswers } from "@/lib/store";
 export const metadata: Metadata = {
   title: "Digest",
   description: "Recent tags from handles you follow. No comments. Just prices.",
+  robots: { index: false, follow: false },
 };
 
 export default async function DigestPage() {

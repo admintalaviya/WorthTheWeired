@@ -6,10 +6,16 @@ export function ShareBar({
   cardPath,
   storyPath,
   text,
+  showChallenge = true,
+  showTools = true,
+  challengeClassName = "paddle",
 }: {
   cardPath: string;
   storyPath: string;
   text: string;
+  showChallenge?: boolean;
+  showTools?: boolean;
+  challengeClassName?: string;
 }) {
   const [note, setNote] = useState<string | null>(null);
 
@@ -72,15 +78,21 @@ export function ShareBar({
 
   return (
     <div className="share-row">
-      <button type="button" className="paddle" onClick={challenge}>
-        Challenge a friend
-      </button>
-      <button type="button" className="nav-paddle is-outline" onClick={saveStory}>
-        Save story card
-      </button>
-      <button type="button" className="text-button" onClick={copyCard}>
-        Copy this tag
-      </button>
+      {showChallenge ? (
+        <button type="button" className={challengeClassName} onClick={challenge}>
+          Challenge a friend
+        </button>
+      ) : null}
+      {showTools ? (
+        <>
+          <button type="button" className="nav-paddle is-outline" onClick={saveStory}>
+            Save story card
+          </button>
+          <button type="button" className="text-button" onClick={copyCard}>
+            Copy this tag
+          </button>
+        </>
+      ) : null}
       {note ? (
         <p className="share-note" role="status">
           {note}

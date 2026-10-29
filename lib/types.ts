@@ -28,17 +28,6 @@ export type Answer = {
   source: "starter" | "visitor";
 };
 
-export type StampKind = "wild" | "same" | "light" | "heavy";
-
-export type TagStamp = {
-  id: string;
-  answerId: string;
-  sessionId: string;
-  userId: string | null;
-  stamp: StampKind;
-  createdAt: string;
-};
-
 export type ProposalStatus = "pending" | "approved" | "rejected";
 
 export type Proposal = {

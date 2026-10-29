@@ -19,9 +19,24 @@ export async function generateMetadata({
   const { handle } = await params;
   const user = await findUserByHandle(handle);
   if (!user?.handle) return { title: "Profile" };
+  const path = `/u/${user.handle}`;
+  const title = `@${user.handle}`;
+  const description = `Tags named by @${user.handle} on WorthTheWeird. Hypothetical prices only.`;
   return {
-    title: `@${user.handle}`,
-    description: `Tags named by @${user.handle} on WorthTheWeird.`,
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: `${title} · WorthTheWeird`,
+      description,
+      url: path,
+      siteName: "WorthTheWeird",
+    },
+    twitter: {
+      card: "summary",
+      title: `${title} · WorthTheWeird`,
+      description,
+    },
   };
 }
 

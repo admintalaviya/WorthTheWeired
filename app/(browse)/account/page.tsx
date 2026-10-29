@@ -5,6 +5,7 @@ import { currentUser } from "@/lib/auth";
 export const metadata: Metadata = {
   title: "Account",
   description: "Optional sign-in. Name a handle if you want your tags attributed.",
+  robots: { index: false, follow: false },
 };
 
 export default async function AccountPage({

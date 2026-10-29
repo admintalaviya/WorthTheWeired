@@ -7,6 +7,7 @@ import { proposals } from "@/lib/store";
 export const metadata: Metadata = {
   title: "Propose a lot",
   description: "Suggest a hypothetical price question. It stays off the board until it is approved.",
+  alternates: { canonical: "/propose" },
 };
 
 export default async function ProposePage() {

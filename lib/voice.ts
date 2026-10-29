@@ -59,3 +59,14 @@ export function lotLine(summary: { count: number; starterCount: number; visitorC
   const visitors = summary.visitorCount === 1 ? "1 was named by a visitor" : `${summary.visitorCount} were named by visitors`;
   return `${summary.count} answers. ${opening}, printed so the board was not empty. ${visitors}.`;
 }
+
+/** Push after the reveal — next stamp or a duel. */
+export function encoreLine(place: Placement, yours: boolean): string {
+  if (!yours) return "Name yours. See where you sit against this tag.";
+  if (place.tiedLot) return "Everyone named the same. Challenge someone who won’t.";
+  if (place.isLowest) return "You’re the lightest tag here. Dare a friend to go lower — or stamp another lot.";
+  if (place.isHighest) return "You’re out on the edge. Challenge someone to match you — or stamp another lot.";
+  if (place.lowerPercent <= 40) return "You’re lighter than most. One more lot before the board moves.";
+  if (place.lowerPercent <= 60) return "You’re with the middle. Stamp another, or challenge a friend who’ll argue.";
+  return "You’re heavier than most. Challenge a friend — or keep stamping.";
+}

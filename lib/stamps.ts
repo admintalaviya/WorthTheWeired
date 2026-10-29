@@ -1,18 +1,3 @@
-import type { StampKind } from "./types";
-
-export const STAMP_KINDS: StampKind[] = ["wild", "same", "light", "heavy"];
-
-export const STAMP_LABEL: Record<StampKind, string> = {
-  wild: "Wild",
-  same: "Same",
-  light: "Too light",
-  heavy: "Too heavy",
-};
-
-export function isStampKind(value: string): value is StampKind {
-  return (STAMP_KINDS as string[]).includes(value);
-}
-
 const NOTE_MAX = 120;
 
 /** Plain one-liner for a tag. Empty clears. */

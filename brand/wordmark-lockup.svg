@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" fill="none" role="img" aria-label="WorthTheWeird">
+  <rect width="720" height="200" fill="#e4dccb"/>
+  <!-- Mark -->
+  <g transform="translate(28 36)">
+    <path d="M8 10h52L78 28v70H8V10Z" fill="#5b21b6" opacity="0.2" transform="translate(2 1.5)"/>
+    <path d="M6 8h52L76 26v72H6V8Z" fill="#f7f1e6" stroke="#1a1511" stroke-width="3.2"/>
+    <circle cx="24" cy="28" r="7.5" fill="#e4dccb" stroke="#1a1511" stroke-width="2.8"/>
+    <path d="M34 48h30M34 58h22" stroke="#5b21b6" stroke-width="4" stroke-linecap="square"/>
+  </g>
+  <!-- Wordmark (paths approximated as text for editability) -->
+  <text x="140" y="118" fill="#1a1511" font-family="Bricolage Grotesque, Arial Black, sans-serif" font-size="72" font-weight="800" letter-spacing="-2.5">Worth</text>
+  <text x="360" y="108" fill="#1a1511" font-family="Bricolage Grotesque, Arial Black, sans-serif" font-size="42" font-weight="700" letter-spacing="-1">The</text>
+  <g transform="translate(448 48) rotate(-1.5)">
+    <text x="3" y="72" fill="#5b21b6" font-family="Bricolage Grotesque, Arial Black, sans-serif" font-size="72" font-weight="800" letter-spacing="-2.5">Weird</text>
+    <text x="0" y="70" fill="#1a1511" font-family="Bricolage Grotesque, Arial Black, sans-serif" font-size="72" font-weight="800" letter-spacing="-2.5">Weird</text>
+  </g>
+  <text x="140" y="168" fill="#1a1511" font-family="IBM Plex Mono, ui-monospace, monospace" font-size="18" font-weight="500" letter-spacing="2">RIDICULOUS QUESTIONS. SERIOUS PRICES.</text>
+</svg>

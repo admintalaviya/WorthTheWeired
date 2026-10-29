@@ -1,5 +1,5 @@
 import { neon, type NeonDbError, type NeonQueryFunction } from "@neondatabase/serverless";
-import { readAccounts, readProposals, readReports, readStamps, readVisitorAnswers } from "./persistence";
+import { readAccounts, readProposals, readReports, readVisitorAnswers } from "./persistence";
 import type {
   Answer,
   Proposal,
@@ -8,8 +8,6 @@ import type {
   QuestionType,
   Report,
   ReportStatus,
-  StampKind,
-  TagStamp,
   User,
 } from "./types";
 
@@ -56,17 +54,6 @@ async function ensure(sql: Sql) {
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS answers_session_lot ON answers (session_id, question_slug)`;
   await sql`CREATE UNIQUE INDEX IF NOT EXISTS answers_user_lot ON answers (user_id, question_slug) WHERE user_id IS NOT NULL`;
   await sql`CREATE INDEX IF NOT EXISTS answers_session_time ON answers (session_id, created_at)`;
-  await sql`CREATE TABLE IF NOT EXISTS tag_stamps (
-    id text PRIMARY KEY,
-    answer_id text NOT NULL,
-    session_id text NOT NULL,
-    user_id text,
-    stamp text NOT NULL,
-    created_at timestamptz NOT NULL
-  )`;
-  await sql`CREATE UNIQUE INDEX IF NOT EXISTS tag_stamps_session ON tag_stamps (session_id, answer_id)`;
-  await sql`CREATE UNIQUE INDEX IF NOT EXISTS tag_stamps_user ON tag_stamps (user_id, answer_id) WHERE user_id IS NOT NULL`;
-  await sql`CREATE INDEX IF NOT EXISTS tag_stamps_answer ON tag_stamps (answer_id)`;
   await sql`CREATE TABLE IF NOT EXISTS suggestions (
     id text PRIMARY KEY,
     session_id text NOT NULL,
@@ -128,11 +115,6 @@ async function ensure(sql: Sql) {
   for (const answer of readVisitorAnswers()) {
     await sql`INSERT INTO answers (id, question_slug, session_id, user_id, amount, currency, amount_usd, note, created_at)
       VALUES (${answer.id}, ${answer.questionSlug}, ${answer.sessionId}, ${answer.userId}, ${answer.amount}, ${answer.currency}, ${answer.amountUsd}, ${answer.note}, ${answer.createdAt})
-      ON CONFLICT DO NOTHING`;
-  }
-  for (const stamp of readStamps()) {
-    await sql`INSERT INTO tag_stamps (id, answer_id, session_id, user_id, stamp, created_at)
-      VALUES (${stamp.id}, ${stamp.answerId}, ${stamp.sessionId}, ${stamp.userId}, ${stamp.stamp}, ${stamp.createdAt})
       ON CONFLICT DO NOTHING`;
   }
   for (const proposal of readProposals()) {
@@ -239,23 +221,6 @@ export function rowToAnswer(row: Row): Answer | undefined {
     note: maybeText(row, "note"),
     createdAt: stamp(row.created_at),
     source: "visitor",
-  };
-}
-
-function isStamp(value: string): value is StampKind {
-  return value === "wild" || value === "same" || value === "light" || value === "heavy";
-}
-
-export function rowToStamp(row: Row): TagStamp | undefined {
-  const kind = text(row, "stamp");
-  if (!text(row, "id") || !isStamp(kind)) return undefined;
-  return {
-    id: text(row, "id"),
-    answerId: text(row, "answer_id"),
-    sessionId: text(row, "session_id"),
-    userId: maybeText(row, "user_id"),
-    stamp: kind,
-    createdAt: stamp(row.created_at),
   };
 }
 

@@ -18,7 +18,7 @@ Copy `.env.example` into the host’s env (Vercel Project → Settings → Envir
 
 1. Create a free Neon project.
 2. Copy the pooled connection string into `DATABASE_URL`.
-3. Deploy once. Tables are created on first request (`answers`, `suggestions`, `reports`, `users`, `magic_tokens`, `session_users`, `follows`, `tag_stamps`).
+3. Deploy once. Tables are created on first request (`answers`, `suggestions`, `reports`, `users`, `magic_tokens`, `session_users`, `follows`).
 
 ## 3. Resend (optional but needed for real sign-in mail)
 
@@ -43,3 +43,25 @@ Copy `.env.example` into the host’s env (Vercel Project → Settings → Envir
 - Set a custom domain and put the same origin in `NEXT_PUBLIC_SITE_URL`.
 - Keep `REVIEW_SECRET` private; rotate if it leaks.
 - Country band and Phase 5 wait until people actually use the board.
+
+## 6. Search / SEO (after the site is live)
+
+1. Open `https://YOUR-DOMAIN/robots.txt` and `https://YOUR-DOMAIN/sitemap.xml`. Confirm every `<loc>` uses your **https** origin (not localhost).
+2. [Google Search Console](https://search.google.com/search-console) → add the URL-prefix or domain property → verify.
+3. Sitemaps → submit `https://YOUR-DOMAIN/sitemap.xml`.
+4. URL Inspection → test `/` and one `/q/…` lot → Request indexing.
+5. Optional: Bing Webmaster Tools with the same sitemap.
+
+### What the app exposes
+
+| Surface | Behavior |
+|---------|----------|
+| Sitemap | Home, Explore, Propose, every board lot, public `/u/[handle]` profiles. No account, digest, review, or result cards. |
+| robots.txt | Allows `/`. Disallows `/review`, `/account`, `/account/verify`, `/digest`. |
+| Lot pages | Indexable; title/description/canonical/OG; WebPage JSON-LD. |
+| Result cards | `noindex,follow` + canonical to the lot (shareable, not indexed). |
+| Account / Digest | `noindex`. |
+| Home | WebSite JSON-LD + SearchAction to `/explore?q=`. |
+| Share captions | Append `#WorthTheWeird #InternetsPrice` plus type tag (social only — not on-page hashtag blocks). |
+
+Google may take days to crawl. Code cannot force indexing; Search Console is the source of truth.
